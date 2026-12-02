@@ -421,36 +421,14 @@
                                                     </div>
                                                 </div>
 
-                                                <!-- Row 3: Serial Card No, Warranty Card No, Warranty Period, Warranty Document -->
+                                                <!-- Row 3: Serial Card No -->
                                                 <div class="row">
-                                                    <div class="col-md-3 form-group mb-2">
+                                                    <div class="col-md-4 form-group mb-0">
                                                         <label class="font-weight-bold small mb-1">{{ __('Serial Card No') }}</label>
                                                         <select class="form-control serial_select" name="serial_card_no" id="serial_select" required>
                                                             <option value="">Select Serial Card No</option>
                                                         </select>
-                                                    </div>
-                                                    <div class="col-md-3 form-group mb-2">
-                                                        <label class="font-weight-bold small mb-1">{{ __('Warranty Card No') }}</label>
-                                                        <select class="form-control warranty_select" name="warranty_card_no" id="warranty_select" required>
-                                                            <option value="">Select Warranty Card No</option>
-                                                        </select>
-                                                    </div>
-                                                    <div class="col-md-2 form-group mb-2">
-                                                        <label class="font-weight-bold small mb-1">{{ __('Warranty Period') }}</label>
-                                                        {{ Form::number('warranty_period', null, ['class' => 'form-control warranty_period', 'step' => '1', 'placeholder' => 'Months']) }}
                                                         <input type="hidden" name="warranty_charges" class="warranty_charges" value="0">
-                                                    </div>
-                                                    <div class="col-md-4 form-group mb-2">
-                                                        <label class="font-weight-bold small mb-1">{{ __('Warranty Document') }}</label>
-                                                        <input type="file" class="form-control form-input warranty_document" name="warranty_document" style="overflow: hidden;" />
-                                                    </div>
-                                                </div>
-
-                                                <!-- Row 4: Additional Warranty Description -->
-                                                <div class="row">
-                                                    <div class="col-md-12 form-group mb-0">
-                                                        <label class="font-weight-bold small mb-1">{{ __('Additional Warranty Description') }}</label>
-                                                        {{ Form::textarea('additional_warranty_description', null, ['class' => 'form-control additional_warranty_description', 'rows' => '2', 'style' => 'resize: vertical; min-height: 50px;', 'placeholder' => 'Enter additional warranty description if any...']) }}
                                                     </div>
                                                 </div>
                                             </div>

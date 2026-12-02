@@ -611,32 +611,6 @@
                 </select>
             </div>
         </div>
-        <div class="form-group col-md-6">
-            {{ Form::label('guarantor_2', __('Warranty Card No')) }}
-            <div class="input-group">
-                <select class="form-control customer-sel font-style selectpicker" data-live-search="true"
-                    name="warranty_card_no" id="warranty_select">
-                    <option value="">Select Warranty Card No</option>
-                    {{-- @foreach ($productWarranties as $productWarranty)
-                        <option value="{{ $productWarranty->id }}">{{ $productWarranty->warranty_card_no }}</option>
-                    @endforeach --}}
-                </select>
-            </div>
-        </div>
-
-        <div class="col-lg-6 col-md-6 col-sm-6">
-            <div class="form-group">
-                {{ Form::label('warranty_period', __('Warranty Period')) }}
-                <div class="input-group colorpickerinput">
-                    {{ Form::number('warranty_period', null, ['class' => 'form-control price', 'step' => '1']) }}
-                    <div class="input-group-append">
-                        <div class="input-group-text">
-                            {{ 'Months' }}
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
 
         <div class="form-group col-md-6 d-none">
             {{ Form::label('warranty_charges', __('Warranty Charges')) }}
@@ -648,18 +622,6 @@
                     </div>
                 </div>
             </div>
-        </div>
-
-        <div class="form-group col-md-6">
-            <label class="form-lable">Warranty Document</label>
-            {{-- <a href="#" class="text-info text-small ml-1" id="warranty_document_btn" download style="display: none;"><i class="fas fa-download"></i> Download</a> --}}
-            <input type="file" class="form-control form-input" id="warranty_document" name="warranty_document"
-                style="overflow: hidden;" />
-        </div>
-
-        <div class="form-group col-md-6">
-            {{ Form::label('additional_warranty_description', __('Additional Warranty Description')) }}
-            {!! Form::textarea('additional_warranty_description', null, ['class' => 'form-control', 'rows' => '5']) !!}
         </div>
     </div>
 
