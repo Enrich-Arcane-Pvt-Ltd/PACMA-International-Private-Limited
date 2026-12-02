@@ -2203,11 +2203,11 @@ class ReportController extends Controller
             $showTable = 'Yes';
 
             $productDetail = Product::where('id', $request->product)->first();
-            $queryInventory = Inventory::with('grns', 'sales', 'saleItems', 'stockTransferItems')->where('product_id', $productId)
+            $queryInventory = Inventory::with('grns', 'sales', 'saleItems', 'stockTransferItems', 'supplierReturnTransactions')->where('product_id', $productId)
                 ->where('branch_id', \Auth::user()->branchId())
                 ->whereNotIn('grn_id', [0]);
 
-            $queryTransferInventory = Inventory::with('sales', 'saleItems', 'stockTransferItems', 'transferFrom')->where('product_id', $productId)
+            $queryTransferInventory = Inventory::with('sales', 'saleItems', 'stockTransferItems', 'transferFrom', 'supplierReturnTransactions')->where('product_id', $productId)
                 ->where('branch_id', \Auth::user()->branchId())
                 ->whereIn('grn_id', [0]);
 
@@ -2253,11 +2253,11 @@ class ReportController extends Controller
         foreach ($products as $product) {
             $productId = $product->id;
 
-            $queryInventory = Inventory::with('grns', 'sales', 'saleItems', 'stockTransferItems')->where('product_id', $productId)
+            $queryInventory = Inventory::with('grns', 'sales', 'saleItems', 'stockTransferItems', 'supplierReturnTransactions')->where('product_id', $productId)
                 ->where('branch_id', \Auth::user()->branchId())
                 ->whereNotIn('grn_id', [0]);
 
-            $queryTransferInventory = Inventory::with('sales', 'saleItems', 'stockTransferItems', 'transferFrom')->where('product_id', $productId)
+            $queryTransferInventory = Inventory::with('sales', 'saleItems', 'stockTransferItems', 'transferFrom', 'supplierReturnTransactions')->where('product_id', $productId)
                 ->where('branch_id', \Auth::user()->branchId())
                 ->whereIn('grn_id', [0]);
 
