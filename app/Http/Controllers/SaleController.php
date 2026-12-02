@@ -342,9 +342,10 @@ class SaleController extends Controller
                         'product' => 'required',
                         'unit_price' => 'required',
                         'quantity' => 'required',
-                        'gross_amount' => 'required',
-                        'gross_hire_price' => 'required',
-                        'net_amount' => 'required',
+                        'gross_amount' => 'required|numeric|min:0',
+                        'gross_hire_price' => 'required|numeric|min:0',
+                        'discount' => 'nullable|numeric|min:0',
+                        'net_amount' => 'required|numeric|min:0',
                         'bank' => 'required',
                         'inventory_id' => 'required',
                         'paid_amount' => 'required',
@@ -369,11 +370,14 @@ class SaleController extends Controller
             }
 
             if ($request->sale_type == 1) {
+                if ((float) ($request->discount ?? 0) > (float) $request->gross_hire_price) {
+                    return redirect()->back()->with('error', __('Discount cannot exceed Gross Selling Price!'));
+                }
                 if ((float)$request->down_payment > (float)$request->net_amount) {
-                    return redirect()->back()->with('error', __('Down Payment cannot exceed the Cash Price / Net Amount!'));
+                    return redirect()->back()->with('error', __('Down Payment cannot exceed the Net Amount!'));
                 }
                 if ((float)$request->gross_hire_price < (float)$request->net_amount) {
-                    return redirect()->back()->with('error', __('Gross Hire Price cannot be less than the Cash Price / Net Amount!'));
+                    return redirect()->back()->with('error', __('Gross Selling Price cannot be less than the Net Amount!'));
                 }
             }
 
@@ -513,7 +517,7 @@ class SaleController extends Controller
                 $sale->quantity     = $request->quantity;
                 $sale->gross_amount     = $request->gross_amount;
                 $sale->gross_hire_price = $request->gross_hire_price;
-                $sale->discount     = $request->discount;
+                $sale->discount     = $request->discount ?? 0;
                 $sale->net_amount     = $request->net_amount;
                 $sale->advance_amount     = $request->advance_amount;
 
@@ -1442,11 +1446,14 @@ class SaleController extends Controller
             }
 
             if ($request->sale_type == 1) {
+                if ((float) ($request->discount ?? 0) > (float) $request->gross_hire_price) {
+                    return redirect()->back()->with('error', __('Discount cannot exceed Gross Selling Price!'));
+                }
                 if ((float)$request->down_payment > (float)$request->net_amount) {
-                    return redirect()->back()->with('error', __('Down Payment cannot exceed the Cash Price / Net Amount!'));
+                    return redirect()->back()->with('error', __('Down Payment cannot exceed the Net Amount!'));
                 }
                 if ((float)$request->gross_hire_price < (float)$request->net_amount) {
-                    return redirect()->back()->with('error', __('Gross Hire Price cannot be less than the Cash Price / Net Amount!'));
+                    return redirect()->back()->with('error', __('Gross Selling Price cannot be less than the Net Amount!'));
                 }
             }
 
@@ -1535,7 +1542,7 @@ class SaleController extends Controller
                 $sale->unit_price     = $request->unit_price;
                 $sale->quantity     = $request->quantity;
                 $sale->gross_amount     = $request->gross_amount;
-                $sale->discount     = $request->discount;
+                $sale->discount     = $request->discount ?? 0;
                 $sale->net_amount     = $request->net_amount;
                 $sale->advance_amount     = $request->advance_amount;
 

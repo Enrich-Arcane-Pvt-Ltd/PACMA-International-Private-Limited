@@ -229,8 +229,10 @@
                                     if (typeof refreshAllAvailableStock === 'function') refreshAllAvailableStock();
                                     if (typeof calculatePaidAmount === 'function') calculatePaidAmount();
                                 } else {
-                                    scope.find('#gross_hire_price, #original_gross_hire_price').val(money(batch.hire_price));
-                                    scope.find('#discount').val(0);
+                                    var hireSellingPrice = (batch.hire_price == null || batch.hire_price === '') ? batch.sale_price : batch.hire_price;
+                                    scope.find('#unit_price, #original_unit_price').val(money(hireSellingPrice));
+                                    scope.find('#gross_hire_price, #original_gross_hire_price, #gross_amount').val(money(hireSellingPrice));
+                                    scope.find('#discount').val('0.00');
                                     scope.find('#document_charges').val('1000.00').trigger('input');
                                     scope.find('#quantity').trigger('input');
                                     var down = Number(scope.find('#down_payment').val()) || 0;
