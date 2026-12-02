@@ -1321,6 +1321,7 @@ class ReportController extends Controller
             $endDate = date("d", strtotime($end_date));
 
             $showTable = 'Yes';
+            $currencySymbol = $this->currencySymbol;
             $productCategories = ProductCategory::get()->pluck('name', 'id');
             $productCategories->prepend('-- All --', '');
 
@@ -1396,7 +1397,6 @@ class ReportController extends Controller
                 }
 
                 $sale->new_interest = $newInterest;
-                $currencySymbol = $this->currencySymbol;
             }
 
             return view('report.ele_profit', compact('showTable', 'productCategories', 'saleInfoLists', 'start_date', 'end_date', 'category_id', 'saleType', 'introducers', 'saleIntroducer', 'currencySymbol'));

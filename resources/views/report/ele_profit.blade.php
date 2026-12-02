@@ -227,10 +227,9 @@
                 <div class="row">
                     <div class="col-12" id="bill-container">
                         <div class="card br-4 cus_show">
-                            <div class="card-header">
-                                <div class="d-flex justify-content-between w-100">
-                                    <div class="table-responsive" style="overflow-x: auto;">
-                                        <table class="table table-flush tbl-scrl" id="report-dataTable">
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table class="table table-flush w-100" id="report-dataTable">
                                             <thead class="thead-light">
                                                 <tr>
                                                     <th> {{ __('Selling Date') }}</th>
@@ -991,7 +990,6 @@
                                                 @endif
                                             </tfoot>
                                         </table>
-                                    </div>
                                 </div>
                             </div>
 
