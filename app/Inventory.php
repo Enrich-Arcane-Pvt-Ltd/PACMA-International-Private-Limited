@@ -40,4 +40,12 @@ class Inventory extends Model
     {
         return $this->hasOne('App\Branch', 'id', 'tranfer_from');
     }
+
+    public function supplierReturnTransactions()
+    {
+        return $this->hasMany('App\StockTransaction', 'inventory_id', 'id')
+            ->where('stock_master_id', 5)
+            ->where('status', 1)
+            ->where('quantity', '<', 0);
+    }
 }

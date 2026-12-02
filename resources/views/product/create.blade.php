@@ -105,7 +105,7 @@
 
     <div class="col-lg-4 col-md-4 col-sm-4">
         <div class="form-group">
-            {{ Form::label('product_brand', __('Model'), ['class' => '']) }}<span class="text-danger">*</span>
+            {{ Form::label('product_brand', __('Brand'), ['class' => '']) }}<span class="text-danger">*</span>
             <div class="input-group">
                 <div class="input-group-prepend">
                     <div class="input-group-text">
@@ -121,7 +121,7 @@
         </div>
     </div>
 
-    <div class="col-lg-8 col-md-8 col-sm-8">
+    <div class="col-lg-4 col-md-4 col-sm-4">
         <div class="form-group">
             {{ Form::label('name', __('Name'), ['class' => '']) }}<span class="text-danger">*</span>
             <div class="input-group">
@@ -130,7 +130,21 @@
                         <i class="fas fa-boxes"></i>
                     </div>
                 </div>
-                {{ Form::text('name', null, ['class' => 'form-control', 'required' => 'required']) }}
+                {{ Form::text('name', null, ['class' => 'form-control', 'required' => 'required', 'maxlength' => '191']) }}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4 col-md-4 col-sm-4">
+        <div class="form-group">
+            {{ Form::label('model', __('Model'), ['class' => '']) }}
+            <div class="input-group">
+                <div class="input-group-prepend">
+                    <div class="input-group-text">
+                        <i class="fas fa-cube"></i>
+                    </div>
+                </div>
+                {{ Form::text('model', null, ['class' => 'form-control', 'maxlength' => '100', 'placeholder' => __('Enter Model')]) }}
             </div>
         </div>
     </div>

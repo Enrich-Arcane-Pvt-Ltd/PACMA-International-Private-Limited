@@ -286,10 +286,10 @@
         </div>
 
         <div class="form-group col-md-6">
-            {{ Form::label('unit_price', __('Purchasing Price')) }} <span class="text-danger">*</span>
+            {{ Form::label('unit_price', __('Selling Price')) }} <span class="text-danger">*</span>
             <div class="input-group colorpickerinput">
                 <input type="hidden" name="original_unit_price" id="original_unit_price" />
-                {{ Form::number('unit_price', null, ['class' => 'form-control price', 'required' => 'required', 'step' => '0.01', 'data-empty-message' => 'Please Enter Purchasing Price', 'data-focus' => 'unit_price']) }}
+                {{ Form::number('unit_price', null, ['class' => 'form-control price', 'required' => 'required', 'step' => '0.01', 'min' => '0', 'data-empty-message' => 'Please Enter Selling Price', 'data-focus' => 'unit_price']) }}
                 <div class="input-group-append">
                     <div class="input-group-text">
                         {{ \Auth::user()->currencySymbol() }}
@@ -307,15 +307,44 @@
         <div class="form-group col-md-3">
             {{ Form::label('quantity', __('Quantity')) }}<span class="text-danger">*</span>
             <div class="input-group colorpickerinput">
-                {{ Form::number('quantity', null, ['class' => 'form-control quantity', 'required' => 'required', 'data-empty-message' => 'Please Enter Quantity', 'data-focus' => 'quantity']) }}
+                {{ Form::number('quantity', null, ['class' => 'form-control quantity', 'required' => 'required', 'min' => '1', 'data-empty-message' => 'Please Enter Quantity', 'data-focus' => 'quantity']) }}
             </div>
         </div>
 
         <div class="form-group col-md-6">
-            {{ Form::label('gross_hire_price', __('Gross Hire Price')) }} <span class="text-danger">*</span>
+            {{ Form::label('installment', __('Installment')) }} <span class="text-danger">*</span>
+            <div class="input-group colorpickerinput">
+                <select class="form-control installment" name="installment" id="installment">
+                    <option value="">Select Time Period</option>
+                    @foreach ($timePeriods as $timePeriod)
+                        <option value="{{ $timePeriod->time_period }}">{{ $timePeriod->time_period }}</option>
+                    @endforeach
+                </select>
+                <div class="input-group-text">
+                    Months
+                </div>
+            </div>
+        </div>
+
+        <div class="form-group col-md-6">
+            <input type="hidden" id="interest_rate_fixed" name="interest_rate_fixed">
+            {{ Form::label('interest_rate', __('Interest Rate')) }}
+            <div class="input-group colorpickerinput">
+                {{ Form::number('interest_rate', null, ['class' => 'form-control interest_rate', 'step' => '0.01', 'id' => 'interest_rate', 'readonly' => 'readonly']) }}
+                <div class="input-group-append">
+                    <div class="input-group-text">
+                        {{ '%' }}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-group col-md-6">
+            {{ Form::label('gross_hire_price', __('Gross Selling Price')) }} <span class="text-danger">*</span>
             <div class="input-group colorpickerinput">
                 <input type="hidden" name="original_gross_hire_price" id="original_gross_hire_price" />
-                {{ Form::number('gross_hire_price', null, ['class' => 'form-control price', 'required' => 'required', 'step' => '0.01', 'data-empty-message' => 'Please Enter Gross Hire Price', 'data-focus' => 'gross_hire_price']) }}
+                <input type="hidden" id="gross_amount" name="gross_amount">
+                {{ Form::number('gross_hire_price', null, ['class' => 'form-control price', 'required' => 'required', 'step' => '0.01', 'readonly' => 'readonly', 'data-empty-message' => 'Please Enter Gross Selling Price', 'data-focus' => 'gross_hire_price']) }}
                 <div class="input-group-append">
                     <div class="input-group-text">
                         {{ \Auth::user()->currencySymbol() }}
@@ -324,36 +353,10 @@
             </div>
         </div>
 
-        {{-- <div class="form-group col-md-6">
-            {{ Form::label('gross_amount', __('Gross Amount')) }}<span class="text-danger">*</span>
-        <div class="input-group colorpickerinput">
-            {{ Form::number('gross_amount',null, array('class' => 'form-control price','required'=>'required','step'=>'0.01', 'data-empty-message'=>"Please Enter Gross Amount", 'data-focus'=>"gross_amount", 'readonly'=>"readonly")) }}
-            <div class="input-group-append">
-                <div class="input-group-text">
-                    {{\Auth::user()->currencySymbol()}}
-                </div>
-            </div>
-        </div>
-    </div> --}}
-
-        {{-- <div class="form-group col-md-6">
-            {{ Form::label('discount', __('Discount')) }}<span class="text-danger">*</span>
-    <div class="input-group colorpickerinput">
-        {{ Form::number('discount',null, array('class' => 'form-control discount','required'=>'required','step'=>'0.01', 'data-empty-message'=>"Please Entert Discount", 'data-focus'=>"discount")) }}
-        <div class="input-group-append">
-            <div class="input-group-text">
-                {{\Auth::user()->currencySymbol()}}
-            </div>
-        </div>
-    </div>
-    </div> --}}
-        <input type="hidden" id="discount" name="discount">
-        <input type="hidden" id="gross_amount" name="gross_amount">
-
         <div class="form-group col-md-6">
-            {{ Form::label('net_amount', __('Net Amount')) }}<span class="text-danger">*</span>
+            {{ Form::label('discount', __('Discount')) }}
             <div class="input-group colorpickerinput">
-                {{ Form::number('net_amount', null, ['class' => 'form-control price', 'required' => 'required', 'step' => '0.01', 'data-empty-message' => 'Please Enter Net Amount', 'data-focus' => 'net_amount', 'readonly' => 'readonly']) }}
+                {{ Form::number('discount', '0.00', ['class' => 'form-control discount price', 'id' => 'discount', 'step' => '0.01', 'min' => '0', 'placeholder' => '0.00']) }}
                 <div class="input-group-append">
                     <div class="input-group-text">
                         {{ \Auth::user()->currencySymbol() }}
@@ -368,16 +371,13 @@
         <input type="hidden" id="down_payment_rate" name="down_payment_rate">
 
         <div class="form-group col-md-6">
-            {{ Form::label('installment', __('Installment')) }} <span class="text-danger">*</span>
+            {{ Form::label('net_amount', __('Net Amount')) }}<span class="text-danger">*</span>
             <div class="input-group colorpickerinput">
-                <select class="form-control installment" name="installment" id="installment">
-                    <option value="">Select Time Period</option>
-                    @foreach ($timePeriods as $timePeriod)
-                        <option value="{{ $timePeriod->time_period }}">{{ $timePeriod->time_period }}</option>
-                    @endforeach
-                </select>
-                <div class="input-group-text">
-                    Months
+                {{ Form::number('net_amount', null, ['class' => 'form-control price', 'required' => 'required', 'step' => '0.01', 'data-empty-message' => 'Please Enter Net Amount', 'data-focus' => 'net_amount', 'readonly' => 'readonly']) }}
+                <div class="input-group-append">
+                    <div class="input-group-text">
+                        {{ \Auth::user()->currencySymbol() }}
+                    </div>
                 </div>
             </div>
         </div>
@@ -401,22 +401,6 @@
                 <div class="input-group-append">
                     <div class="input-group-text">
                         {{ \Auth::user()->currencySymbol() }}
-                    </div>
-                </div>
-            </div>
-        </div>
-
-
-
-        <div class="form-group col-md-6">
-            <input type="hidden" id="interest_rate_fixed" name="interest_rate_fixed">
-
-            {{ Form::label('interest_rate', __('Interest Rate')) }}
-            <div class="input-group colorpickerinput">
-                {{ Form::number('interest_rate', null, ['class' => 'form-control interest_rate', 'step' => '0.01', 'id' => 'interest_rate', 'readonly' => 'readonly']) }}
-                <div class="input-group-append">
-                    <div class="input-group-text">
-                        {{ '%' }}
                     </div>
                 </div>
             </div>
@@ -481,7 +465,7 @@
             <input type="hidden" name="document_charges_in_words" id="document_charges_in_words">
             {{ Form::label('document_charges', __('Document Charges')) }}
             <div class="input-group colorpickerinput">
-                {{ Form::number('document_charges', null, ['class' => 'form-control price', 'step' => '0.01']) }}
+                {{ Form::number('document_charges', '1000.00', ['class' => 'form-control price', 'step' => '0.01', 'min' => '0']) }}
                 <div class="input-group-append">
                     <div class="input-group-text">
                         {{ \Auth::user()->currencySymbol() }}
@@ -611,32 +595,6 @@
                 </select>
             </div>
         </div>
-        <div class="form-group col-md-6">
-            {{ Form::label('guarantor_2', __('Warranty Card No')) }}
-            <div class="input-group">
-                <select class="form-control customer-sel font-style selectpicker" data-live-search="true"
-                    name="warranty_card_no" id="warranty_select">
-                    <option value="">Select Warranty Card No</option>
-                    {{-- @foreach ($productWarranties as $productWarranty)
-                        <option value="{{ $productWarranty->id }}">{{ $productWarranty->warranty_card_no }}</option>
-                    @endforeach --}}
-                </select>
-            </div>
-        </div>
-
-        <div class="col-lg-6 col-md-6 col-sm-6">
-            <div class="form-group">
-                {{ Form::label('warranty_period', __('Warranty Period')) }}
-                <div class="input-group colorpickerinput">
-                    {{ Form::number('warranty_period', null, ['class' => 'form-control price', 'step' => '1']) }}
-                    <div class="input-group-append">
-                        <div class="input-group-text">
-                            {{ 'Months' }}
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
 
         <div class="form-group col-md-6 d-none">
             {{ Form::label('warranty_charges', __('Warranty Charges')) }}
@@ -648,18 +606,6 @@
                     </div>
                 </div>
             </div>
-        </div>
-
-        <div class="form-group col-md-6">
-            <label class="form-lable">Warranty Document</label>
-            {{-- <a href="#" class="text-info text-small ml-1" id="warranty_document_btn" download style="display: none;"><i class="fas fa-download"></i> Download</a> --}}
-            <input type="file" class="form-control form-input" id="warranty_document" name="warranty_document"
-                style="overflow: hidden;" />
-        </div>
-
-        <div class="form-group col-md-6">
-            {{ Form::label('additional_warranty_description', __('Additional Warranty Description')) }}
-            {!! Form::textarea('additional_warranty_description', null, ['class' => 'form-control', 'rows' => '5']) !!}
         </div>
     </div>
 
@@ -877,29 +823,26 @@ $(document).ready(function() {
             success: function(data, textStatus, jqXHR) {
                 // console.log(data);
                 if (data.length > 0) {
+                    var sellingPrice = parseFloat(data[0].hire_price) || parseFloat(data[0].sale_price) || 0;
                     $('#inventory_id').val(data[0].inventory_id);
                     $('#purchase_price').val(parseFloat(data[0].purchase_price).toFixed(2));
-                    $("#unit_price").val(parseFloat(data[0].sale_price).toFixed(2));
-                    $("#original_unit_price").val(parseFloat(data[0].sale_price).toFixed(2));
-                    $("#gross_hire_price").val(parseFloat(data[0].hire_price).toFixed(2));
-                    $("#original_gross_hire_price").val(parseFloat(data[0].hire_price).toFixed(2));
+                    $("#unit_price").val(sellingPrice.toFixed(2));
+                    $("#original_unit_price").val(sellingPrice.toFixed(2));
+                    $("#gross_hire_price").val(sellingPrice.toFixed(2));
+                    $("#original_gross_hire_price").val(sellingPrice.toFixed(2));
                     $("#barcode_description").val(data[0].products.name);
                     $("#available_quantity, .available_quantity").val(data[0].remain_qty);
                     $("#quantity").val(1).attr('max', data[0].remain_qty);
-                    $("#gross_amount").val(parseFloat(data[0].sale_price).toFixed(2));
-                    $('#discount').val(0);
-                    $('#net_amount').val(parseFloat(data[0].sale_price).toFixed(2));
+                    $("#gross_amount").val(sellingPrice.toFixed(2));
+                    $('#discount').val('0.00');
+                    $('#net_amount').val(sellingPrice.toFixed(2));
 
-                    var documentcharges = 0;
-                    if (parseFloat(data[0].sale_price) <= 20000) {
-                        documentcharges = 200;
-                    } else if (parseFloat(data[0].sale_price) > 20000) {
-                        documentcharges = 300;
-                    }
+                    var documentcharges = 1000;
 
-                    var downPaymentRate = parseFloat(data[0].products.category_details
-                        .down_payment) / 100;
-                    var downPayment = parseFloat(data[0].sale_price) * downPaymentRate;
+                    var downPaymentRate = (data[0].products.category_details && data[0].products.category_details.down_payment)
+                        ? parseFloat(data[0].products.category_details.down_payment) / 100
+                        : 0;
+                    var downPayment = sellingPrice * downPaymentRate;
 
                     $('#down_payment').val(parseFloat(downPayment).toFixed(2));
                     $('#down_payment_fixed').val(downPayment);
@@ -1045,26 +988,19 @@ $(document).ready(function() {
     });
 
     $('body').on('input', '#unit_price', function() {
-        // var unitPricetVal = $(this).val();
-        var quantVal = $('#quantity').val();
-        var downRate = $('#down_payment_rate').val();
-        var unitPricetVal = rtnUnitPriceWithWarrntyInsu();
-
-        var grossVal = parseFloat(unitPricetVal) * parseFloat(quantVal);
-        $('#gross_amount').val(parseFloat(grossVal).toFixed(2));
-        $('#net_amount').val(parseFloat(grossVal).toFixed(2));
-
-        if (downRate != '') {
-            var newDown = parseFloat(unitPricetVal) * parseFloat(downRate);
-            $('#down_payment').val(parseFloat(newDown).toFixed(2));
-            var outStanding = parseFloat(grossVal) - parseFloat(newDown);
-            $('#outstanding_amount').val(parseFloat(outStanding).toFixed(2));
+        var quantVal = parseFloat($('#quantity').val()) || 0;
+        var unitPricetVal = parseFloat(rtnUnitPriceWithWarrntyInsu()) || 0;
+        if (unitPricetVal < 0) {
+            unitPricetVal = 0;
+            $(this).val('0.00');
         }
+        var grossVal = Math.max(0, Math.round(unitPricetVal * quantVal));
+        $('#gross_amount').val(grossVal.toFixed(2));
+        $('#gross_hire_price').val(grossVal.toFixed(2));
+        $('#original_gross_hire_price').val(unitPricetVal.toFixed(2));
 
-
+        discount($('#discount').val());
         finalCalculation();
-        // var installment = $('#installment').val();
-        // if (installment != '') {}
     });
 
     $('body').on('input', '#gross_hire_price', function() {
@@ -1072,8 +1008,35 @@ $(document).ready(function() {
     });
 
     $('body').on('input', '#discount', function() {
-        var discountVal = $(this).val();
-        discount(discountVal);
+        var grossVal = parseFloat($('#gross_amount').val()) || 0;
+        var raw = $(this).val();
+        var discountVal = parseFloat(raw);
+        if (raw !== '' && !isNaN(discountVal)) {
+            if (discountVal < 0) {
+                discountVal = 0;
+                $(this).val('0.00');
+            } else if (discountVal > grossVal) {
+                discountVal = grossVal;
+                $(this).val(grossVal.toFixed(2));
+                if (typeof Swal !== 'undefined') {
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'Invalid Discount',
+                        text: 'Discount cannot exceed Gross Selling Price!'
+                    });
+                }
+            }
+        }
+        discount(isNaN(discountVal) ? 0 : discountVal);
+        finalCalculation();
+    });
+
+    $('body').on('blur', '#discount', function() {
+        var grossVal = parseFloat($('#gross_amount').val()) || 0;
+        var val = parseFloat($(this).val());
+        if (isNaN(val) || val < 0) val = 0;
+        if (val > grossVal) val = grossVal;
+        $(this).val(val.toFixed(2));
     });
 
     $('body').on('input', '#quantity', function() {
@@ -1088,33 +1051,13 @@ $(document).ready(function() {
             quantity = 1;
             $(this).val(1);
         }
-        var downRate = $('#down_payment_rate').val();
-        var hirePrice = $('#original_gross_hire_price').val();
-        var unitPrice = rtnUnitPriceWithWarrntyInsu();
+        var unitPrice = parseFloat(rtnUnitPriceWithWarrntyInsu()) || 0;
+        var grossVal = Math.max(0, Math.round(unitPrice * parseFloat(quantity || 0)));
+        $('#gross_hire_price').val(grossVal.toFixed(2));
+        $('#gross_amount').val(grossVal.toFixed(2));
 
-        var newHirePrice = parseFloat(hirePrice) * parseFloat(quantity || 1);
-        $('#gross_hire_price').val(parseFloat(newHirePrice).toFixed(2));
-        // $('#original_gross_hire_price').val(parseFloat(newHirePrice).toFixed(2));
-
-        var grossVal = parseFloat(unitPrice) * parseFloat(quantity);
-        $('#gross_amount').val(parseFloat(grossVal).toFixed(2));
-        $('#net_amount').val(parseFloat(grossVal).toFixed(2));
-
-
-        if (downRate != '') {
-            var newDown = parseFloat(unitPrice) * parseFloat(downRate) * parseFloat(quantity);
-            $('#down_payment').val(parseFloat(newDown).toFixed(2));
-            var outStanding = parseFloat(grossVal) - parseFloat(newDown);
-            $('#outstanding_amount').val(parseFloat(outStanding).toFixed(2));
-        }
+        discount($('#discount').val());
         finalCalculation();
-        // // var unitPrice = $('#unit_price').val();
-        // var unitPrice = rtnUnitPriceWithWarrntyInsu();
-        // var gross = parseFloat(unitPrice) * parseFloat(quantity);
-        // $('#gross_amount').val(parseFloat(gross).toFixed(2));
-
-        // var discountVal = $('#discount').val();
-        // discount(discountVal);
     });
 
     $('body').on('change', '#installment', function() {
@@ -1126,21 +1069,13 @@ $(document).ready(function() {
             $('#installment_date').prop('disabled', false);
             $('#due_date').prop('disabled', false);
 
-            var installment = $(this).val();
-            var quantity = $('#quantity').val();
-            var downRate = $('#down_payment_rate').val();
-            var unitPrice = rtnUnitPriceWithWarrntyInsu();
+            var quantity = parseFloat($('#quantity').val()) || 1;
+            var unitPrice = parseFloat(rtnUnitPriceWithWarrntyInsu()) || 0;
+            var grossVal = Math.max(0, Math.round(unitPrice * quantity));
+            $('#gross_amount').val(grossVal.toFixed(2));
+            $('#gross_hire_price').val(grossVal.toFixed(2));
 
-            var grossVal = parseFloat(unitPrice) * parseFloat(quantity);
-            $('#gross_amount').val(parseFloat(grossVal).toFixed(2));
-            $('#net_amount').val(parseFloat(grossVal).toFixed(2));
-
-            if (downRate != '') {
-                var newDown = parseFloat(unitPrice) * parseFloat(downRate);
-                $('#down_payment').val(parseFloat(newDown).toFixed(2));
-                var outStanding = parseFloat(grossVal) - parseFloat(newDown);
-                $('#outstanding_amount').val(parseFloat(outStanding).toFixed(2));
-            }
+            discount($('#discount').val());
             finalCalculation();
 
 
@@ -1338,11 +1273,6 @@ $(document).ready(function() {
         var totDue = Math.max(0, Math.round(outStanding + interestAmount));
         $('#total_due_amount').val(totDue.toFixed(2));
 
-        if (document.activeElement !== document.getElementById('gross_hire_price')) {
-            var grossHirePrice = Math.max(0, Math.round(downPayment + totDue));
-            $('#gross_hire_price').val(grossHirePrice.toFixed(2));
-        }
-
         var monthlyInstallment = (timePeriod > 0) ? Math.round(totDue / timePeriod) : 0;
         $('#monthly_installment').val(monthlyInstallment.toFixed(2));
 
@@ -1416,12 +1346,22 @@ $(document).ready(function() {
             var downPaymentVal = parseFloat($('#down_payment').val()) || 0;
             var netAmountVal = parseFloat($('#net_amount').val()) || 0;
             var grossHirePriceVal = parseFloat($('#gross_hire_price').val()) || 0;
+            var discountVal = parseFloat($('#discount').val()) || 0;
+
+            if (discountVal < 0 || discountVal > grossHirePriceVal) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Invalid Discount',
+                    text: 'Discount must be between 0 and Gross Selling Price!'
+                });
+                return false;
+            }
 
             if (downPaymentVal > netAmountVal) {
                 Swal.fire({
                     icon: 'error',
                     title: 'Invalid Down Payment',
-                    text: 'Down Payment cannot exceed Cash Price / Net Amount!'
+                    text: 'Down Payment cannot exceed Net Amount!'
                 });
                 return false;
             }
@@ -1429,8 +1369,8 @@ $(document).ready(function() {
             if (grossHirePriceVal < netAmountVal) {
                 Swal.fire({
                     icon: 'error',
-                    title: 'Invalid Hire Price',
-                    text: 'Gross Hire Price cannot be less than Cash Price / Net Amount!'
+                    title: 'Invalid Gross Selling Price',
+                    text: 'Gross Selling Price cannot be less than Net Amount!'
                 });
                 return false;
             }

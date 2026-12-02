@@ -1321,6 +1321,7 @@ class ReportController extends Controller
             $endDate = date("d", strtotime($end_date));
 
             $showTable = 'Yes';
+            $currencySymbol = $this->currencySymbol;
             $productCategories = ProductCategory::get()->pluck('name', 'id');
             $productCategories->prepend('-- All --', '');
 
@@ -1396,7 +1397,6 @@ class ReportController extends Controller
                 }
 
                 $sale->new_interest = $newInterest;
-                $currencySymbol = $this->currencySymbol;
             }
 
             return view('report.ele_profit', compact('showTable', 'productCategories', 'saleInfoLists', 'start_date', 'end_date', 'category_id', 'saleType', 'introducers', 'saleIntroducer', 'currencySymbol'));
@@ -1840,10 +1840,10 @@ class ReportController extends Controller
                 'products',
                 'installments' => function ($innerQuery) use ($end_date) {
                     // $innerQuery->where('status', 1)->whereNotNull('paid_date');
-                    $innerQuery->where('status', 1)->where('installment_date', '<=', $end_date)->where('paid_date', '<=', $end_date);
+                    $innerQuery->where('status', 1)->where('paid_date', '<=', $end_date);
                 },
                 'lastInstallment' => function ($inQuery) use ($end_date) {
-                    $inQuery->where('installment_date', '<=', $end_date)->where('paid_date', '<=', $end_date);
+                    $inQuery->where('paid_date', '<=', $end_date);
                 }
             ])
                 ->whereDate('date_of_sale', '<=', $end_date)
@@ -1910,10 +1910,10 @@ class ReportController extends Controller
             $query = Pawning::with([
                 'installments' => function ($innerQuery) use ($end_date) {
                     // $innerQuery->where('status', 1)->whereNotNull('paid_date');
-                    $innerQuery->where('status', 1)->where('installment_date', '<=', $end_date)->where('paid_date', '<=', $end_date);
+                    $innerQuery->where('status', 1)->where('paid_date', '<=', $end_date);
                 },
                 'lastInstallment' => function ($inQuery) use ($end_date) {
-                    $inQuery->where('installment_date', '<=', $end_date)->where('paid_date', '<=', $end_date);
+                    $inQuery->where('paid_date', '<=', $end_date);
                 }
             ])
                 ->whereDate('issue_date', '<=', $end_date)
@@ -2203,11 +2203,11 @@ class ReportController extends Controller
             $showTable = 'Yes';
 
             $productDetail = Product::where('id', $request->product)->first();
-            $queryInventory = Inventory::with('grns', 'sales', 'saleItems', 'stockTransferItems')->where('product_id', $productId)
+            $queryInventory = Inventory::with('grns', 'sales', 'saleItems', 'stockTransferItems', 'supplierReturnTransactions')->where('product_id', $productId)
                 ->where('branch_id', \Auth::user()->branchId())
                 ->whereNotIn('grn_id', [0]);
 
-            $queryTransferInventory = Inventory::with('sales', 'saleItems', 'stockTransferItems', 'transferFrom')->where('product_id', $productId)
+            $queryTransferInventory = Inventory::with('sales', 'saleItems', 'stockTransferItems', 'transferFrom', 'supplierReturnTransactions')->where('product_id', $productId)
                 ->where('branch_id', \Auth::user()->branchId())
                 ->whereIn('grn_id', [0]);
 
@@ -2253,11 +2253,11 @@ class ReportController extends Controller
         foreach ($products as $product) {
             $productId = $product->id;
 
-            $queryInventory = Inventory::with('grns', 'sales', 'saleItems', 'stockTransferItems')->where('product_id', $productId)
+            $queryInventory = Inventory::with('grns', 'sales', 'saleItems', 'stockTransferItems', 'supplierReturnTransactions')->where('product_id', $productId)
                 ->where('branch_id', \Auth::user()->branchId())
                 ->whereNotIn('grn_id', [0]);
 
-            $queryTransferInventory = Inventory::with('sales', 'saleItems', 'stockTransferItems', 'transferFrom')->where('product_id', $productId)
+            $queryTransferInventory = Inventory::with('sales', 'saleItems', 'stockTransferItems', 'transferFrom', 'supplierReturnTransactions')->where('product_id', $productId)
                 ->where('branch_id', \Auth::user()->branchId())
                 ->whereIn('grn_id', [0]);
 

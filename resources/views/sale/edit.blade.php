@@ -618,39 +618,8 @@
                 </select>
             </div>
         </div>
-        <div class="form-group col-md-6">
-            {{ Form::label('guarantor_2', __('Warranty Card No')) }}
-            <div class="input-group">
-                <select class="form-control customer-sel font-style" data-live-search="true" name="warranty_card_no"
-                    id="warranty_select">
-                    <option value="">Select Warranty Card No</option>
-                    <option selected value="{{ $sale->hirePurchaseDetails->warranty->product_warranty_id }}">
-                        {{ $sale->hirePurchaseDetails->warranty->warranty_number }}
-                    </option>
-                    @foreach ($serialNumbers as $serial)
-                        <option value="{{ $serial->id }}">
-                            {{ $serial->warranty_number }}
-                        </option>
-                    @endforeach
-                </select>
-            </div>
-        </div>
 
-        <div class="col-lg-6 col-md-6 col-sm-6">
-            <div class="form-group">
-                {{ Form::label('warranty_period', __('Warranty Period')) }}
-                <div class="input-group colorpickerinput">
-                    {{ Form::number('warranty_period', $hirePurchaseDetail->warranty_period ?? '', ['class' => 'form-control price', 'step' => '1']) }}
-                    <div class="input-group-append">
-                        <div class="input-group-text">
-                            {{ 'Months' }}
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="form-group col-md-6">
+        <div class="form-group col-md-6 d-none">
             {{ Form::label('warranty_charges', __('Warranty Charges')) }}
             <div class="input-group colorpickerinput">
                 {{ Form::number('warranty_charges', $hirePurchaseDetail->warranty_charges ?? 0, ['class' => 'form-control price', 'step' => '0.01', 'placeholder' => '0.00', 'min' => '0']) }}
@@ -660,25 +629,6 @@
                     </div>
                 </div>
             </div>
-        </div>
-
-        <div class="form-group col-md-6">
-            <label class="form-lable">Warranty Document</label>
-            @if ($hirePurchaseDetail && $hirePurchaseDetail->warranty_document != 'assets/img/products/default.png')
-                <a href="{{ asset($hirePurchaseDetail->warranty_document) }}" class="text-info text-small ml-1"
-                    id="warranty_document_btn" download><i class="fas fa-download"></i> Download</a>
-            @endif
-            <input type="file" class="form-control form-input" id="warranty_document" name="warranty_document"
-                style="overflow: hidden;" />
-        </div>
-
-        <div class="form-group col-md-6">
-            {{ Form::label('additional_warranty_description', __('Additional Warranty Description')) }}
-            {!! Form::textarea(
-                'additional_warranty_description',
-                $hirePurchaseDetail->additional_warranty_description ?? '',
-                ['class' => 'form-control', 'rows' => '5'],
-            ) !!}
         </div>
     </div>
 
@@ -859,12 +809,7 @@
                     $('#discount').val(0);
                     $('#net_amount').val(parseFloat(data[0].sale_price).toFixed(2));
 
-                    var documentcharges = 0;
-                    if (parseFloat(data[0].sale_price) <= 20000) {
-                        documentcharges = 200;
-                    } else if (parseFloat(data[0].sale_price) > 20000) {
-                        documentcharges = 300;
-                    }
+                    var documentcharges = 1000;
 
                     var downPaymentRate = parseFloat(data[0].products.category_details
                         .down_payment) / 100;

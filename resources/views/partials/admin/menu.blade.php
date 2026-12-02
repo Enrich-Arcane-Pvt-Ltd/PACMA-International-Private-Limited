@@ -70,7 +70,8 @@
                     Request::route()->getName() == 'invoice.index' ||
                     Request::route()->getName() == 'invoice.show' ||
                     Request::segment(1) == 'stock_item_in_out_report' ||
-                    Request::segment(1) == 'stock_in_out_report'
+                    Request::segment(1) == 'stock_in_out_report' ||
+                    Request::route()->getName() == 'pacma.summary.index'
                         ? ' active'
                         : '' }}">
                     <a href="#" class="nav-link has-dropdown" data-toggle="dropdown"><i
@@ -91,7 +92,8 @@
                         Request::route()->getName() == 'invoice.show' ||
                         Request::segment(1) == 'stock_transfers_report' ||
                         Request::segment(1) == 'stock_item_in_out_report' ||
-                        Request::segment(1) == 'stock_in_out_report'
+                        Request::segment(1) == 'stock_in_out_report' ||
+                        Request::route()->getName() == 'pacma.summary.index'
                             ? 'display:block'
                             : '' }}">
 
@@ -153,7 +155,8 @@
                                 Request::segment(1) == 'stocks_report' ||
                                 Request::segment(1) == 'stock_transfers_report' ||
                                 Request::segment(1) == 'stock_item_in_out_report' ||
-                                Request::segment(1) == 'stock_in_out_report'
+                                Request::segment(1) == 'stock_in_out_report' ||
+                                Request::route()->getName() == 'pacma.summary.index'
                                     ? ' active'
                                     : '' }}">
                                 <a href="#" class="nav-link has-dropdown"
@@ -951,7 +954,7 @@
                                     @can('manage product')
                                         <li class="{{ Request::segment(1) == 'product-brand' ? 'active' : '' }}">
                                             <a class="nav-link"
-                                                href="{{ route('product-brand.index') }}">{{ __('Models') }}</a>
+                                                href="{{ route('product-brand.index') }}">{{ __('Brands') }}</a>
                                         </li>
                                     @endcan
                                     @can('manage product')

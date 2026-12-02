@@ -434,10 +434,10 @@
                                                 <!-- Row 2: Purchasing Price, Gross Amount, Discount, Net Amount -->
                                                 <div class="row">
                                                     <div class="col-md-3 form-group mb-2">
-                                                        <label class="font-weight-bold small mb-1">{{ __('Purchasing Price') }} <span class="text-danger">*</span></label>
+                                                        <label class="font-weight-bold small mb-1">{{ __('Cash Price') }} <span class="text-danger">*</span></label>
                                                         <input type="hidden" name="original_unit_price" class="original_unit_price" />
                                                         <input type="hidden" name="unit_price" class="unit_price" />
-                                                        {{ Form::number('hire_price', null, ['class' => 'form-control hire_price', 'required' => 'required', 'step' => '0.01', 'data-empty-message' => 'Please Enter Purchasing Price', 'data-focus' => 'hire_price', 'placeholder' => '0.00']) }}
+                                                        {{ Form::number('hire_price', null, ['class' => 'form-control hire_price', 'required' => 'required', 'step' => '0.01', 'data-empty-message' => 'Please Enter Cash Price', 'data-focus' => 'hire_price', 'placeholder' => '0.00']) }}
                                                     </div>
                                                     <div class="col-md-3 form-group mb-2">
                                                         <label class="font-weight-bold small mb-1">{{ __('Gross Amount') }} <span class="text-danger">*</span></label>
@@ -453,40 +453,19 @@
                                                     </div>
                                                 </div>
 
-                                                <!-- Row 3: Serial Card No, Warranty Card No, Warranty Period, Warranty Document -->
-                                                <div class="row">
-                                                    <div class="col-md-3 form-group mb-2">
-                                                        <label class="font-weight-bold small mb-1">{{ __('Serial Card No') }}</label>
+                                                <!-- Row 3: Serial Card No -->
+                                                <div class="row serial-row-wrap">
+                                                    <div class="col-md-4 form-group mb-0">
+                                                        <label class="font-weight-bold small mb-1 serial-first-label">{{ __('Serial Card No') }}</label>
                                                         <select class="form-control serial_select" name="serial_card_no" id="serial_select" required
                                                                 data-empty-message="Please Select Serial Card No">
                                                             <option value="">Select Serial Card No</option>
                                                         </select>
-                                                    </div>
-                                                    <div class="col-md-3 form-group mb-2">
-                                                        <label class="font-weight-bold small mb-1">{{ __('Warranty Card No') }}</label>
-                                                        <select class="form-control warranty_select" name="warranty_card_no" id="warranty_select" required
-                                                                data-empty-message="Please Select Warranty Card No">
-                                                            <option value="">Select Warranty Card No</option>
-                                                        </select>
-                                                    </div>
-                                                    <div class="col-md-2 form-group mb-2">
-                                                        <label class="font-weight-bold small mb-1">{{ __('Warranty Period') }}</label>
-                                                        {{ Form::number('warranty_period', null, ['class' => 'form-control warranty_period', 'step' => '1', 'placeholder' => 'Months']) }}
                                                         <input type="hidden" name="warranty_charges" class="warranty_charges" value="0">
-                                                    </div>
-                                                    <div class="col-md-4 form-group mb-2">
-                                                        <label class="font-weight-bold small mb-1">{{ __('Warranty Document') }}</label>
-                                                        <input type="file" class="form-control form-input warranty_document" name="warranty_document" style="overflow: hidden;" />
+                                                        <div class="serial-ids-hidden"></div>
                                                     </div>
                                                 </div>
-
-                                                <!-- Row 4: Additional Warranty Description -->
-                                                <div class="row">
-                                                    <div class="col-md-12 form-group mb-0">
-                                                        <label class="font-weight-bold small mb-1">{{ __('Additional Warranty Description') }}</label>
-                                                        {{ Form::textarea('additional_warranty_description', null, ['class' => 'form-control additional_warranty_description', 'rows' => '2', 'style' => 'resize: vertical; min-height: 50px;', 'placeholder' => 'Enter additional warranty description if any...']) }}
-                                                    </div>
-                                                </div>
+                                                <div class="row serial-extra-row mt-2"></div>
                                             </div>
                                         </div>
                                     </td>
@@ -887,14 +866,15 @@
                     currentTr.find(".inventory_id").val(data[0].inventory_id);
                     currentTr.find(".batch_id").val(data[0].inventory_id);
                     currentTr.find(".purchase_price").val(parseFloat(data[0].purchase_price).toFixed(2));
-                    currentTr.find(".hire_price").val(parseFloat(data[0].hire_price).toFixed(2));
-                    currentTr.find(".unit_price").val(parseFloat(data[0].sale_price).toFixed(2));
-                    currentTr.find(".original_unit_price").val(parseFloat(data[0].sale_price).toFixed(2));
+                    var cashPrice = parseFloat(data[0].sale_price) || 0;
+                    currentTr.find(".hire_price").val(cashPrice.toFixed(2));
+                    currentTr.find(".unit_price").val(cashPrice.toFixed(2));
+                    currentTr.find(".original_unit_price").val(cashPrice.toFixed(2));
                     currentTr.find(".available_quantity").val(netAvailable);
                     currentTr.find(".quantity").val(1).attr('max', netAvailable);
-                    currentTr.find(".gross_amount").val(parseFloat(data[0].hire_price).toFixed(2));
-                    currentTr.find(".discount").val(data[0].hire_price - data[0].sale_price);
-                    currentTr.find(".net_amount").val(parseFloat(data[0].sale_price).toFixed(2));
+                    currentTr.find(".gross_amount").val(cashPrice.toFixed(2));
+                    currentTr.find(".discount").val('0.00');
+                    currentTr.find(".net_amount").val(cashPrice.toFixed(2));
                     currentTr.find(".warranty_period").val(data[0].products.warranty_period);
                     currentTr.find(".additional_warranty_description").val(data[0].products.additional_warranty_description);
 
@@ -1012,19 +992,18 @@
                 errorMsg = 'Item #' + (idx + 1) + ' quantity exceeds available stock (' + avail + ').';
                 return false;
             }
-            if (serial) {
-                if (seenSerials[serial]) {
-                    canAdd = false;
-                    errorMsg = 'Duplicate Serial Card No (' + serial + ') found in Item #' + (idx + 1) + '. Each item must have a unique serial number.';
-                    return false;
+            row.find('select.serial_select, select.extra-serial-select').each(function() {
+                var sVal = $(this).val();
+                if (sVal) {
+                    if (seenSerials[sVal]) {
+                        canAdd = false;
+                        errorMsg = 'Duplicate Serial Card No (' + sVal + ') found in Item #' + (idx + 1) + '. Each unit must have a unique serial number.';
+                        return false;
+                    }
+                    seenSerials[sVal] = true;
                 }
-                seenSerials[serial] = true;
-                if (qty !== 1) {
-                    canAdd = false;
-                    errorMsg = 'Item #' + (idx + 1) + ' has a Serial Card No. Serialized items can only have a quantity of 1.';
-                    return false;
-                }
-            }
+            });
+            if (!canAdd) return false;
         });
 
         if (!canAdd) {
@@ -1144,18 +1123,25 @@
     });
 
     $('body').on('input', '.hire_price', function() {
-        var unitPrice = $(this).closest("tr").find(".unit_price").val();
-        var hirePrice = $(this).val();
-        var quantVal = $(this).closest("tr").find(".quantity").val();
-        var discountVal = hirePrice - unitPrice;
-        var grossVal = parseFloat(hirePrice) * parseFloat(quantVal);
-        $(this).closest("tr").find(".gross_amount").val(grossVal);
-        discount($(this), discountVal);
+        var tr = $(this).closest("tr");
+        var cashPrice = parseFloat($(this).val()) || 0;
+        var quantVal = parseFloat(tr.find(".quantity").val()) || 0;
+        var currentDiscount = parseFloat(tr.find(".discount").val()) || 0;
+        tr.find(".unit_price").val(cashPrice.toFixed(2));
+        tr.find(".original_unit_price").val(cashPrice.toFixed(2));
+        var grossVal = cashPrice * quantVal;
+        tr.find(".gross_amount").val(grossVal.toFixed(2));
+        discount($(this), currentDiscount);
     });
 
     $('body').on('input', '.discount', function() {
         var discountVal = $(this).val();
         discount($(this), discountVal);
+    });
+
+    $('body').on('blur', '.discount', function() {
+        var val = parseFloat($(this).val());
+        $(this).val(isNaN(val) ? '0.00' : val.toFixed(2));
     });
 
     $('body').on('input', '.quantity', function() {
@@ -1187,29 +1173,108 @@
             quantityField.val(quantity);
         }
 
-        var serialVal = tr.find('select.serial_select').val() || tr.find('.selected-warranty-unit-serial').val() || tr.find('#selected_serial_number').val();
-        if (serialVal && quantity > 1) {
-            Swal.fire({
-                icon: 'warning',
-                title: 'Serialized Item',
-                text: 'Items with a Serial Card No can only have a quantity of 1.'
-            });
-            quantity = 1;
-            quantityField.val(1);
-        }
         tr.find(".available_quantity").val(netAvailable);
         quantityField.attr('max', netAvailable);
 
-        var hirePrice = tr.find(".hire_price").val();
-        var unitPrice = rtnUnitPriceWithWarrntyInsu(quantityField);
-        var gross = parseFloat(hirePrice) * parseFloat(quantity);
-        tr.find(".gross_amount").val(gross);
+        var cashPrice = parseFloat(tr.find(".hire_price").val()) || 0;
+        var gross = cashPrice * parseFloat(quantity);
+        tr.find(".gross_amount").val(gross.toFixed(2));
 
-        var originalUnitPrice = tr.find(".unit_price").val();
-        var newDiscount = parseFloat(gross) - (parseFloat(originalUnitPrice) * parseFloat(quantity));
-
-        discount(quantityField, newDiscount);
+        var currentDiscount = parseFloat(tr.find(".discount").val()) || 0;
+        discount(quantityField, currentDiscount);
+        syncSerialBoxes(tr);
         refreshAllAvailableStock();
+    });
+
+    function getSerialFieldPrefix(tr) {
+        var firstName = tr.find('select.serial_select').attr('name') || 'serial_card_no';
+        var m = firstName.match(/^(items\[\d+\])/);
+        return m ? m[1] : '';
+    }
+
+    function syncSerialBoxes(tr) {
+        var qty = Math.max(1, parseInt(tr.find('.quantity').val()) || 1);
+        var units = tr.data('warranty-units') || [];
+        var extraRow = tr.find('.serial-extra-row');
+        var firstLabel = tr.find('.serial-first-label');
+        firstLabel.text(qty > 1 ? 'Serial Card No #1' : 'Serial Card No');
+
+        var prevVals = [];
+        extraRow.find('select.extra-serial-select').each(function() {
+            prevVals.push($(this).val());
+        });
+
+        extraRow.empty();
+        if (qty > 1) {
+            var prefix = getSerialFieldPrefix(tr);
+            var extraName = prefix ? (prefix + '[extra_serial_card_nos][]') : 'extra_serial_card_nos[]';
+            for (var i = 1; i < qty; i++) {
+                var col = $('<div class="col-md-4 form-group mb-2"></div>');
+                $('<label class="font-weight-bold small mb-1"></label>').text('Serial Card No #' + (i + 1)).appendTo(col);
+                var sel = $('<select class="form-control extra-serial-select" required></select>')
+                    .attr('name', extraName)
+                    .attr('data-empty-message', 'Please Select Serial Card No #' + (i + 1));
+                $('<option value="">Select Serial Card No</option>').appendTo(sel);
+                units.forEach(function(u) {
+                    var label = u.serial_number + (u.purchase_price != null ? ' (Cost: ' + Number(u.purchase_price).toFixed(2) + ')' : '');
+                    $('<option></option>').val(u.serial_number).attr('data-unit-id', u.id).text(label).appendTo(sel);
+                });
+                if (prevVals[i - 1]) {
+                    sel.val(prevVals[i - 1]);
+                }
+                sel.appendTo(col);
+                col.appendTo(extraRow);
+            }
+        }
+        syncAllSerialSelections();
+    }
+
+    function syncAllSerialSelections() {
+        var allUsed = [];
+        $('#cash_sale_items select.serial_select, #cash_sale_items select.extra-serial-select').each(function() {
+            var v = $(this).val();
+            if (v) allUsed.push(String(v));
+        });
+
+        $('#cash_sale_items [data-repeater-item]').each(function() {
+            var tr = $(this).find('tr.cash-sale-item-row');
+            if (!tr.length) tr = $(this);
+            var units = tr.data('warranty-units') || [];
+            var prefix = getSerialFieldPrefix(tr);
+            var hiddenName = prefix ? (prefix + '[product_warranty_serial_ids][]') : 'product_warranty_serial_ids[]';
+            var hiddenWrap = tr.find('.serial-ids-hidden').empty();
+
+            tr.find('select.serial_select, select.extra-serial-select').each(function() {
+                var sel = $(this);
+                var curVal = sel.val() ? String(sel.val()) : '';
+                sel.find('option').each(function() {
+                    var optVal = $(this).val();
+                    if (!optVal) return;
+                    var isUsedElsewhere = allUsed.indexOf(String(optVal)) !== -1 && String(optVal) !== curVal;
+                    var unit = units.find(function(u) { return String(u.serial_number) === String(optVal); });
+                    var baseText = unit
+                        ? (unit.serial_number + (unit.purchase_price != null ? ' (Cost: ' + Number(unit.purchase_price).toFixed(2) + ')' : ''))
+                        : optVal;
+                    $(this).text(baseText + (isUsedElsewhere ? ' (Already Selected)' : '')).prop('disabled', isUsedElsewhere);
+                });
+                if (curVal) {
+                    var matched = units.find(function(u) { return String(u.serial_number) === curVal; });
+                    if (matched && matched.id) {
+                        $('<input type="hidden">').attr('name', hiddenName).val(matched.id).appendTo(hiddenWrap);
+                    }
+                }
+            });
+        });
+    }
+
+    $('body').on('warranty:bound', '#cash_sale_items tr, #cash_sale_items [data-repeater-item]', function() {
+        var tr = $(this).closest('[data-repeater-item]').find('tr.cash-sale-item-row');
+        if (!tr.length) tr = $(this);
+        syncSerialBoxes(tr);
+    });
+
+    $('body').on('change', '#cash_sale_items select.serial_select, #cash_sale_items select.extra-serial-select', function() {
+        syncAllSerialSelections();
     });
 
     $('body').on('change', 'input[type="file"].warranty_document, input.warranty_document', function() {
@@ -1265,9 +1330,12 @@
         if (grossAmountVal != '') {
             grossAmount = grossAmountVal;
         }
-        var netAmount = Math.round(parseFloat(grossAmount) - parseFloat(discount));
+        var discountInput = row.closest("tr").find(".discount");
+        var netAmount = Math.max(0, Math.round((parseFloat(grossAmount) - parseFloat(discount)) * 100) / 100);
         row.closest("tr").find(".net_amount").val(netAmount.toFixed(2));
-        row.closest("tr").find(".discount").val(Math.round(discount).toFixed(2));
+        if (document.activeElement !== discountInput[0]) {
+            discountInput.val((parseFloat(discount) || 0).toFixed(2));
+        }
 
 
         calculatePaidAmount();
@@ -1338,28 +1406,22 @@
                 isValid = false;
                 return false;
             }
-            var serial = row.find('select.serial_select').val() || row.find('.selected-warranty-unit-serial').val() || row.find('#selected_serial_number').val();
-            if (serial) {
-                if (seenSerials[serial]) {
-                    Swal.fire({
-                        icon: 'error',
-                        title: 'Duplicate Serial Number',
-                        text: 'Duplicate Serial Card No (' + serial + ') found in Item #' + (idx + 1) + '. Each item must have a unique serial number.'
-                    });
-                    isValid = false;
-                    return false;
+            row.find('select.serial_select, select.extra-serial-select').each(function() {
+                var sVal = $(this).val();
+                if (sVal) {
+                    if (seenSerials[sVal]) {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Duplicate Serial Number',
+                            text: 'Duplicate Serial Card No (' + sVal + ') found in Item #' + (idx + 1) + '. Each unit must have a unique serial number.'
+                        });
+                        isValid = false;
+                        return false;
+                    }
+                    seenSerials[sVal] = true;
                 }
-                seenSerials[serial] = true;
-                if (qty !== 1) {
-                    Swal.fire({
-                        icon: 'error',
-                        title: 'Invalid Serial Quantity',
-                        text: 'Item #' + (idx + 1) + ' has a Serial Card No. Serialized items can only have a quantity of 1.'
-                    });
-                    isValid = false;
-                    return false;
-                }
-            }
+            });
+            if (!isValid) return false;
         });
 
         if (!isValid) {

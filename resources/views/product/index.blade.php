@@ -76,7 +76,7 @@
                                                             <th>{{ __('Name') }}</th>
                                                             {{-- <th>{{__('Serial Number')}}</th> --}}
                                                             <th>{{ __('Description') }}</th>
-                                                            <th>{{ __('Model') }}</th>
+                                                            <th>{{ __('Brand') }}</th>
                                                             <th>{{ __('Category') }}</th>
                                                             <th class="nowrap">{{ __('Sub Category') }}</th>
                                                             @if (Gate::check('edit product') || Gate::check('block product') || Gate::check('view product') || Auth::user()->canDeleteProduct())
@@ -94,7 +94,11 @@
                                                                         {{ $product->barcode }}
                                                                     </a>
                                                                 </td>
-                                                                <td class="product_td align-middle">{{ $product->name }}
+                                                                <td class="product_td align-middle">
+                                                                    <div>{{ $product->name }}</div>
+                                                                    @if (!empty($product->model))
+                                                                        <small class="text-muted">{{ __('Model') }}: {{ $product->model }}</small>
+                                                                    @endif
                                                                 </td>
                                                                 {{-- <td class="product_td align-middle nowrap">
                                                             {{ $product->serial_number ?? "" }}</td> --}}

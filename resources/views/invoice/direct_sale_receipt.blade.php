@@ -291,7 +291,19 @@
                                     <td style="text-align: left;">
                                         {{ $saleItem->warranty->warranty_number ?? '-' }}<br>{{ $saleItem->additional_warranty_description ?? '' }}
                                     </td>
-                                    <td style="text-align: left;">{{ $saleItem->warranty->serial_number ?? '-' }}</td>
+                                    @php
+                                        $serialList = !empty($saleItem->serial_numbers) ? json_decode($saleItem->serial_numbers, true) : [];
+                                        if (empty($serialList) && !empty($saleItem->warranty->serial_number)) {
+                                            $serialList = [$saleItem->warranty->serial_number];
+                                        }
+                                    @endphp
+                                    <td style="text-align: left; vertical-align: top;">
+                                        @if (!empty($serialList))
+                                            {!! implode('<br>', array_map('e', $serialList)) !!}
+                                        @else
+                                            -
+                                        @endif
+                                    </td>
                                     <td class="text-center">{{ $saleItem->quantity }}</td>
                                     <td class="text-right">
                                         {{ number_format($saleItem->unit_price ?? 0, 2) }}

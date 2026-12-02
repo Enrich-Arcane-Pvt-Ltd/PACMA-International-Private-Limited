@@ -7,7 +7,7 @@
     <ul class="nav nav-pills nav-fill" id="myTab3" role="tablist">
         @if(Gate::check('create item return'))
             <li class="nav-item">
-                <a class="nav-link @if(Gate::check('create item return')) active @endif" id="contact-tab4" data-toggle="tab" href="#account-adjustment" role="tab" aria-controls="" aria-selected="false">{{__('Account Adjustment')}}</a>
+                <a class="nav-link @if(Gate::check('create item return')) active @endif" id="contact-tab4" data-toggle="tab" href="#account-adjustment" role="tab" aria-controls="" aria-selected="false">{{__('Customer Return')}}</a>
             </li>
         @endif
         @if(Gate::check('create stock adjustment'))

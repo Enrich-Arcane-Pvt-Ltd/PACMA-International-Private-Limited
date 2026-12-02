@@ -502,7 +502,9 @@ class GrnController extends Controller
                 $catName = ($purchaseProduct->products && $purchaseProduct->products->productCategory) ? $purchaseProduct->products->productCategory->name : (($purchaseProduct->products && $purchaseProduct->products->categoryDetails) ? $purchaseProduct->products->categoryDetails->name : '');
                 $purchaseProduct->is_furniture = preg_match('/furniture/i', $catName) ? 1 : 0;
                 $purchaseProduct->product_name = $purchaseProduct->products ? $purchaseProduct->products->name : '';
-                $purchaseProduct->product_model = ($purchaseProduct->products && $purchaseProduct->products->brands) ? $purchaseProduct->products->brands->name : '';
+                $purchaseProduct->product_model = ($purchaseProduct->products && !empty($purchaseProduct->products->model))
+                    ? $purchaseProduct->products->model
+                    : (($purchaseProduct->products && $purchaseProduct->products->brands) ? $purchaseProduct->products->brands->name : '');
             });
             $currencySymbol = $this->currencySymbol;
             // Return the GRN creation view with the required data

@@ -351,8 +351,15 @@ var card = elements.create('card', {style: style});
                                                 <tr>
                                                     <td>
                                                         <p class="text-product">{{ $sale->products->barcode }}</p>
-                                                        <p class="text-product">{{ $sale->warranty->serial_number ?? '' }}
-                                                        </p>
+                                                        @php
+                                                            $serialList = !empty($sale->serial_numbers) ? json_decode($sale->serial_numbers, true) : [];
+                                                            if (empty($serialList) && !empty($sale->warranty->serial_number)) {
+                                                                $serialList = [$sale->warranty->serial_number];
+                                                            }
+                                                        @endphp
+                                                        @foreach ($serialList as $sn)
+                                                            <p class="text-product mb-0">{{ $sn }}</p>
+                                                        @endforeach
                                                     </td>
                                                     <td>
                                                         <p class="text-product">{{ $sale->products->name }}</p>

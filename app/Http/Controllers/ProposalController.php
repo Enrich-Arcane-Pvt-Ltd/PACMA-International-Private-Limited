@@ -107,7 +107,7 @@ class ProposalController extends Controller
             ? $product->loadMissing('brands')
             : \App\Product::with('brands')->find($request->product_id);
         $data['product_name'] = $prodForMeta ? ($prodForMeta->name ?? '') : ($product ? ($product->name ?? '') : '');
-        $data['product_model'] = $prodForMeta ? (optional($prodForMeta->brands)->name ?? ($prodForMeta->model ?? '')) : '';
+        $data['product_model'] = $prodForMeta ? (!empty($prodForMeta->model) ? $prodForMeta->model : (optional($prodForMeta->brands)->name ?? '')) : '';
 
         $categoryName = '';
         if ($product) {
