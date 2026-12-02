@@ -409,6 +409,13 @@
                                                 <td colspan="2" class="text-right">
                                                     {{ number_format($sales->document_charges, 2) }}</td>
                                             </tr>
+                                            <tr>
+                                                <td colspan="6"></td>
+                                                <td colspan="2" class="text-right"><b>{{ __('Arrears Amount') }}</b>
+                                                </td>
+                                                <td colspan="2" class="text-right">
+                                                    {{ number_format($arrearsAmount ?? 0, 2) }}</td>
+                                            </tr>
                                         </tfoot>
                                     @endif
                                 </table>
