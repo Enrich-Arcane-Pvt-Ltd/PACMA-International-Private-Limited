@@ -266,8 +266,8 @@
                                         --}}
                                                         {{-- <td>{{$lastInst}}</td>
                                         <td>{{$lastInstAmount}}</td> --}}
-                                                        <td>{{ $loanInfoList->lastInstallment->paid_date ?? '' }}</td>
-                                                        <td>{{ $loanInfoList->lastInstallment->paid_amount ?? '' }}</td>
+                                                        <td>{{ $loanInfoList->lastInstallment->paid_date ?? '--' }}</td>
+                                                        <td>{{ $loanInfoList->lastInstallment->paid_amount ?? '--' }}</td>
                                                         <td>{{ $loanInfoList->officer->name ?? '--' }}</td>
                                                         <td>{{ $loanInfoList->introducer->name ?? '--' }}</td>
                                                         <td>{{ number_format($loanInfoList->outstanding_amount, 2) }}</td>

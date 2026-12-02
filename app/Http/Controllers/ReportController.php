@@ -1840,10 +1840,10 @@ class ReportController extends Controller
                 'products',
                 'installments' => function ($innerQuery) use ($end_date) {
                     // $innerQuery->where('status', 1)->whereNotNull('paid_date');
-                    $innerQuery->where('status', 1)->where('installment_date', '<=', $end_date)->where('paid_date', '<=', $end_date);
+                    $innerQuery->where('status', 1)->where('paid_date', '<=', $end_date);
                 },
                 'lastInstallment' => function ($inQuery) use ($end_date) {
-                    $inQuery->where('installment_date', '<=', $end_date)->where('paid_date', '<=', $end_date);
+                    $inQuery->where('paid_date', '<=', $end_date);
                 }
             ])
                 ->whereDate('date_of_sale', '<=', $end_date)
@@ -1910,10 +1910,10 @@ class ReportController extends Controller
             $query = Pawning::with([
                 'installments' => function ($innerQuery) use ($end_date) {
                     // $innerQuery->where('status', 1)->whereNotNull('paid_date');
-                    $innerQuery->where('status', 1)->where('installment_date', '<=', $end_date)->where('paid_date', '<=', $end_date);
+                    $innerQuery->where('status', 1)->where('paid_date', '<=', $end_date);
                 },
                 'lastInstallment' => function ($inQuery) use ($end_date) {
-                    $inQuery->where('installment_date', '<=', $end_date)->where('paid_date', '<=', $end_date);
+                    $inQuery->where('paid_date', '<=', $end_date);
                 }
             ])
                 ->whereDate('issue_date', '<=', $end_date)
