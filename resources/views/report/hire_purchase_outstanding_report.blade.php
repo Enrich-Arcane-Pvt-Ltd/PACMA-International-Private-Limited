@@ -272,19 +272,18 @@
                                                         <td>{{ $loanInfoList->introducer->name ?? '--' }}</td>
                                                         <td>{{ number_format($loanInfoList->outstanding_amount, 2) }}</td>
                                                         <td>{{ number_format($loanInfoList->interest_amount, 2) }}</td>
-                                                        <td>{{ $loanInfoList->interest_rate }}</td>
+                                                        <td>{{ round((float) $loanInfoList->interest_rate, 2) }}</td>
                                                         <td>{{ $loanInfoList->installment }}</td>
                                                         <td>{{ number_format($loanInfoList->total_due_amount, 2) }}</td>
                                                         @php
-                                                            $paidAmount = 0;
-                                                            $outstandingBalance = 0;
-                                                            if (isset($loanInfoList->installments)) {
-                                                                $paid = $loanInfoList->installments->sum('paid_amount');
-                                                                $fine = $loanInfoList->installments->sum('fine');
-                                                                $paidAmount = $paid - $fine;
-                                                                $outstandingBalance =
-                                                                    $loanInfoList->total_due_amount - $paidAmount;
+                                                            $lastSettledInst = $loanInfoList->lastInstallment
+                                                                ?? $loanInfoList->installments->whereNotNull('total_due_amount')->sortByDesc('id')->first();
+                                                            if ($lastSettledInst && $lastSettledInst->total_due_amount !== null) {
+                                                                $outstandingBalance = $lastSettledInst->total_due_amount;
+                                                            } else {
+                                                                $outstandingBalance = $loanInfoList->total_due_amount;
                                                             }
+                                                            $paidAmount = max(0, $loanInfoList->total_due_amount - $outstandingBalance);
                                                         @endphp
                                                         {{-- <td>{{ number_format($loanInfoList->due_paid_amount, 2) }}</td>
                                         <td>{{ number_format($loanInfoList->current_due_amount, 2) }}</td> --}}
