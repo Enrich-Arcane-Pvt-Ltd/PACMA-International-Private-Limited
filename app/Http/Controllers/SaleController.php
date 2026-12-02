@@ -801,25 +801,30 @@ class SaleController extends Controller
                     $saleItem->inventory_id = $item['inventory_id'];
 
                     $warranty = null;
-                    // Retrieve the warranty ID based on the serial number
-                    if (!empty($item['serial_card_no'])) {
-                        $warranty = \DB::table('product_warranty_serials')
-                            ->where('id', $item['product_warranty_serial_id'])
-                            ->first(); // Retrieve the first matching warranty
+                    $serialIds = [];
+                    if (!empty($item['product_warranty_serial_ids']) && is_array($item['product_warranty_serial_ids'])) {
+                        $serialIds = array_values(array_unique(array_filter(array_map('intval', $item['product_warranty_serial_ids']))));
+                    } elseif (!empty($item['product_warranty_serial_id'])) {
+                        $serialIds = [(int) $item['product_warranty_serial_id']];
+                    }
 
-                        if ($warranty) {
-                            // Save the warranty ID instead of the serial number
-                            $saleItem->product_warranty_id = $warranty->id; // Save the ID of the warranty
-                            // Update the status of the serial number
-                            \DB::table('product_warranty_serials')
-                                ->where('id', $warranty->id)
-                                ->update(['status' => 1]);
-                        } else {
-                            // Handle the case where the warranty is not found
-                            $saleItem->product_warranty_id = null; // or take appropriate action
+                    if (!empty($serialIds)) {
+                        $warranties = \DB::table('product_warranty_serials')
+                            ->whereIn('id', $serialIds)
+                            ->orderByRaw('FIELD(id, ' . implode(',', $serialIds) . ')')
+                            ->get();
+                        $warranty = $warranties->first();
+
+                        $saleItem->product_warranty_id = $warranty ? $warranty->id : null;
+                        if (\Schema::hasColumn('sale_items', 'serial_numbers')) {
+                            $serialList = $warranties->pluck('serial_number')->filter()->values()->toArray();
+                            $saleItem->serial_numbers = !empty($serialList) ? json_encode($serialList) : null;
                         }
+                        \DB::table('product_warranty_serials')
+                            ->whereIn('id', $serialIds)
+                            ->update(['status' => 1]);
                     } else {
-                        $saleItem->product_warranty_id = null; // Handle appropriately if no serial number is selected
+                        $saleItem->product_warranty_id = null;
                     }
 
                     if (isset($item['warranty_document'])) {
@@ -835,9 +840,9 @@ class SaleController extends Controller
                     }
 
                     // $saleItem->product_warranty_id = $item['product_warranty_id'];
-                    $saleItem->warranty_period = $item['warranty_period'];
-                    $saleItem->warranty_charges = $item['warranty_charges'];
-                    $saleItem->additional_warranty_description = $item['additional_warranty_description'];
+                    $saleItem->warranty_period = $item['warranty_period'] ?? 0;
+                    $saleItem->warranty_charges = $item['warranty_charges'] ?? 0;
+                    $saleItem->additional_warranty_description = $item['additional_warranty_description'] ?? null;
                     $saleItem->created_by = $userId;
                     $saleItem->save();
 
@@ -1790,9 +1795,9 @@ class SaleController extends Controller
                         $saleItem->warranty_document = $item['warranty_document_path'];
                     }
                     // $saleItem->product_warranty_id = $item['product_warranty_id'];
-                    $saleItem->warranty_period = $item['warranty_period'];
-                    $saleItem->warranty_charges = $item['warranty_charges'];
-                    $saleItem->additional_warranty_description = $item['additional_warranty_description'];
+                    $saleItem->warranty_period = $item['warranty_period'] ?? 0;
+                    $saleItem->warranty_charges = $item['warranty_charges'] ?? 0;
+                    $saleItem->additional_warranty_description = $item['additional_warranty_description'] ?? null;
                     $saleItem->created_by = $userId;
                     $saleItem->save();
 

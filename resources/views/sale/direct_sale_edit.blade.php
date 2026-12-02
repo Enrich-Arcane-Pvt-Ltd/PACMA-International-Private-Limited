@@ -404,8 +404,8 @@
                                                 <!-- Row 2: Purchasing Price, Gross Amount, Discount, Net Amount -->
                                                 <div class="row">
                                                     <div class="col-md-3 form-group mb-2">
-                                                        <label class="font-weight-bold small mb-1">{{ __('Purchasing Price') }} <span class="text-danger">*</span></label>
-                                                        {{ Form::number('unit_price', null, ['class' => 'form-control unit_price', 'required' => 'required', 'step' => '0.01', 'data-empty-message' => 'Please Enter Purchasing Price', 'data-focus' => 'unit_price', 'placeholder' => '0.00']) }}
+                                                        <label class="font-weight-bold small mb-1">{{ __('Cash Price') }} <span class="text-danger">*</span></label>
+                                                        {{ Form::number('unit_price', null, ['class' => 'form-control unit_price', 'required' => 'required', 'step' => '0.01', 'data-empty-message' => 'Please Enter Cash Price', 'data-focus' => 'unit_price', 'placeholder' => '0.00']) }}
                                                     </div>
                                                     <div class="col-md-3 form-group mb-2">
                                                         <label class="font-weight-bold small mb-1">{{ __('Gross Amount') }} <span class="text-danger">*</span></label>

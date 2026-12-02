@@ -216,12 +216,13 @@
                                 scope.find('.purchase_price, #purchase_price').val(money(batch.purchase_price));
                                 scope.find('.unit_price, #unit_price, .original_unit_price, #original_unit_price').val(money(batch.sale_price));
                                 if (config.cash) {
-                                    var cashGrossPrice = batch.hire_price == null || batch.hire_price === '' ? batch.sale_price : batch.hire_price;
+                                    var cashPrice = batch.sale_price;
                                     if (scope.find('.hire_price').length) {
-                                        scope.find('.hire_price').val(money(cashGrossPrice)).trigger('input');
+                                        scope.find('.discount').val('0.00');
+                                        scope.find('.hire_price').val(money(cashPrice)).trigger('input');
                                     } else {
-                                        scope.find('.unit_price, .original_unit_price').val(money(cashGrossPrice));
-                                        scope.find('.discount').val(money((Number(cashGrossPrice) - Number(batch.sale_price)) * Number(quantity.val())));
+                                        scope.find('.unit_price, .original_unit_price').val(money(cashPrice));
+                                        scope.find('.discount').val('0.00');
                                         scope.find('.unit_price').trigger('input');
                                     }
                                     scope.find('.quantity').trigger('input');
@@ -230,7 +231,7 @@
                                 } else {
                                     scope.find('#gross_hire_price, #original_gross_hire_price').val(money(batch.hire_price));
                                     scope.find('#discount').val(0);
-                                    scope.find('#document_charges').val(Number(batch.sale_price) <= 20000 ? 200 : 300).trigger('input');
+                                    scope.find('#document_charges').val('1000.00').trigger('input');
                                     scope.find('#quantity').trigger('input');
                                     var down = Number(scope.find('#down_payment').val()) || 0;
                                     scope.find('#down_payment_fixed').val(down);

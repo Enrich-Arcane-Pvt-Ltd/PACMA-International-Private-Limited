@@ -9,8 +9,12 @@
                 return;
             }
             var row = $(this);
-            var s = row.find('.selected-warranty-unit-serial').val() || row.find('select.serial_select').val() || row.find('#selected_serial_number').val();
-            if (s) {
+            row.find('select.serial_select, select.extra-serial-select').each(function () {
+                var v = $(this).val();
+                if (v) used.push(String(v));
+            });
+            var s = row.find('.selected-warranty-unit-serial').val() || row.find('#selected_serial_number').val();
+            if (s && used.indexOf(String(s)) === -1) {
                 used.push(String(s));
             }
         });
@@ -165,10 +169,12 @@
                     }
                 }
 
-                // Strictly lock quantity to 1 for serialized items in both Cash and Hire sales!
-                var qtyField = scope.find('.quantity, #quantity');
-                qtyField.val(1).attr({min: 1, max: 1});
-                qtyField.trigger('input').trigger('change');
+                if (!scope.closest('#cash_sale_items').length) {
+                    // Strictly lock quantity to 1 for serialized items in Hire sales
+                    var qtyField = scope.find('.quantity, #quantity');
+                    qtyField.val(1).attr({min: 1, max: 1});
+                    qtyField.trigger('input').trigger('change');
+                }
                 SaleWarranty.refreshAll();
             }
 
@@ -184,6 +190,7 @@
             });
             apply(null);
             if ($.fn.selectpicker) scope.find('.selectpicker').selectpicker('refresh');
+            scope.trigger('warranty:bound');
         }
     };
 })(jQuery);
