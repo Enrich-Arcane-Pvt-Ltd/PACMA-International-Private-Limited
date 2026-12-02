@@ -859,12 +859,7 @@
                     $('#discount').val(0);
                     $('#net_amount').val(parseFloat(data[0].sale_price).toFixed(2));
 
-                    var documentcharges = 0;
-                    if (parseFloat(data[0].sale_price) <= 20000) {
-                        documentcharges = 200;
-                    } else if (parseFloat(data[0].sale_price) > 20000) {
-                        documentcharges = 300;
-                    }
+                    var documentcharges = 1000;
 
                     var downPaymentRate = parseFloat(data[0].products.category_details
                         .down_payment) / 100;

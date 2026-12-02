@@ -481,7 +481,7 @@
             <input type="hidden" name="document_charges_in_words" id="document_charges_in_words">
             {{ Form::label('document_charges', __('Document Charges')) }}
             <div class="input-group colorpickerinput">
-                {{ Form::number('document_charges', null, ['class' => 'form-control price', 'step' => '0.01']) }}
+                {{ Form::number('document_charges', '1000.00', ['class' => 'form-control price', 'step' => '0.01', 'min' => '0']) }}
                 <div class="input-group-append">
                     <div class="input-group-text">
                         {{ \Auth::user()->currencySymbol() }}
@@ -890,12 +890,7 @@ $(document).ready(function() {
                     $('#discount').val(0);
                     $('#net_amount').val(parseFloat(data[0].sale_price).toFixed(2));
 
-                    var documentcharges = 0;
-                    if (parseFloat(data[0].sale_price) <= 20000) {
-                        documentcharges = 200;
-                    } else if (parseFloat(data[0].sale_price) > 20000) {
-                        documentcharges = 300;
-                    }
+                    var documentcharges = 1000;
 
                     var downPaymentRate = parseFloat(data[0].products.category_details
                         .down_payment) / 100;
