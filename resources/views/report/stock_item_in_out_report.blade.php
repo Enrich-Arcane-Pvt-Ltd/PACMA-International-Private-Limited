@@ -18,6 +18,40 @@
             font-weight: 400;
             color: var(--bs-body-color);
         }
+
+        .product-select-wrap .bootstrap-select {
+            width: 100% !important;
+        }
+
+        .product-select-wrap .bootstrap-select > .dropdown-toggle {
+            width: 100%;
+        }
+
+        .product-select-wrap .bootstrap-select .filter-option-inner-inner {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .product-select-wrap .bootstrap-select .dropdown-menu {
+            width: 100% !important;
+            min-width: 100% !important;
+            max-width: 100% !important;
+            box-sizing: border-box;
+        }
+
+        .product-select-wrap .bootstrap-select .dropdown-menu .inner,
+        .product-select-wrap .bootstrap-select ul.dropdown-menu.inner {
+            width: 100% !important;
+            min-width: 100% !important;
+            overflow-x: hidden !important;
+        }
+
+        .product-select-wrap .bootstrap-select .dropdown-menu li a,
+        .product-select-wrap .bootstrap-select .dropdown-menu li a span.text {
+            white-space: normal !important;
+            word-break: break-word;
+        }
     </style>
 
     <script type="text/javascript" src="{{ asset('js/html2pdf.bundle.min.js') }}"></script>
@@ -140,7 +174,7 @@
                                     {{-- <div class="col-md-2">
                                         </div> --}}
 
-                                    <div class="col-md-3">
+                                    <div class="col-md-4 col-sm-12 mb-2 product-select-wrap">
                                         <label for="product">Product</label>
                                         <select class="form-control customer-sel font-style selectpicker" name="product"
                                             id="product" data-live-search="true" required>
