@@ -179,17 +179,13 @@
                 </table>
             </div>
 
-            <h5 class="mt-4 mb-2 font-weight-bold">Serial / Warranty details</h5>
+            <h5 class="mt-4 mb-2 font-weight-bold">Serial Details</h5>
             @if($warning)<p class="text-warning">{{ $warning }}</p>@endif
             <div class="table-responsive">
                 <table class="table table-bordered">
                     <thead>
                         <tr>
                             <th>Serial / Color</th>
-                            <th>Warranty card</th>
-                            <th>Period</th>
-                            <th>Terms</th>
-                            <th>Document</th>
                             <th class="text-center">Status</th>
                         </tr>
                     </thead>
@@ -208,10 +204,6 @@
                         @foreach($units as $unit)
                             <tr>
                                 <td>{{ $unit->serial_number }}</td>
-                                <td>{{ $unit->warranty_number }}</td>
-                                <td>{{ $unit->warranty_period }} Months</td>
-                                <td>{{ $unit->additional_warranty_description }}</td>
-                                <td>@if($unit->warranty_document && $unit->warranty_document !== 'assets/img/products/default.png')<a href="{{ asset($unit->warranty_document) }}" target="_blank" rel="noopener">View Document</a>@endif</td>
                                 <td class="text-center">
                                     @if($isBatchRejected)
                                         <span class="badge badge-danger">Rejected</span>

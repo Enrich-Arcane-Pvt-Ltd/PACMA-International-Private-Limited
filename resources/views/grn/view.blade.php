@@ -138,7 +138,7 @@
                                             <th width="10%">{{ __('Model') }}</th>
                                             <th width="6%">{{ __('Quantity') }}</th>
                                             <th width="6%">{{ __('Received Quantity') }}</th>
-                                            <th>{{ __('Serial & Warranty / Color') }}</th>
+                                            <th>{{ __('Serial Number / Color') }}</th>
                                             <th width="12%" class="text-right">{{ __('Unit Cost') }}
                                                 ({{ $currencySymbol }})</th>
                                             <th width="12%" class="text-right">{{ __('GRN Cost') }}
@@ -174,7 +174,7 @@
                                                         <a href="#" data-toggle="modal"
                                                             data-target="#serialWarrantyModal_{{ $product->id }}"
                                                             class="btn btn-primary btn-action d-flex align-items-center justify-content-center view-serial-warranty-btn me-1"
-                                                            data-toggle="tooltip" title="View Serial & Warranty / Color">
+                                                            data-toggle="tooltip" title="View Serial Number / Color">
                                                             <i class="fas fa-eye"></i>
                                                         </a>
                                                     @endif
@@ -235,7 +235,7 @@
                 <div class="modal-content">
                     <div class="modal-header">
                         <h5 class="modal-title" id="serialWarrantyModalLabel_{{ $product->id }}">
-                            {{ __('Serial & Warranty Details') }}</h5>
+                            {{ __('Serial Number / Color Details') }}</h5>
                         <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                             <span aria-hidden="true">&times;</span>
                         </button>
