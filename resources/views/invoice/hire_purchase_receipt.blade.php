@@ -278,8 +278,7 @@
                                 <th colspan="4">
                                     <table style="width: 100%;">
                                         <tr>
-                                            <th style="text-align: left;">Warranty Card No :
-                                                {{ $hirePurchaseDetail->warranty->warranty_number ?? '' }}</th>
+                                            <th style="text-align: left;"></th>
                                             <th style="text-align: right;">
                                                 @if ($advancePaymentDetail)
                                                     Advance Payment Date : {{ $advancePaymentDetail->advance_date ?? '' }}
@@ -302,13 +301,7 @@
                                 <th style="width: 40%;">
                                     <table style="text-align: left;">
                                         <tr>
-                                            <td class="text-left">Cash Price :</td>
-                                            <td class="text-right">{{ $currencySymbol }}
-                                                {{ number_format($invoice->sales->net_amount ?? 0, 2) }}
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                            <td class="text-left">Gross Hire Price :</td>
+                                            <td class="text-left">Selling Price :</td>
                                             <td class="text-right">{{ $currencySymbol }}
                                                 {{ number_format($invoice->sales->gross_hire_price ?? 0, 2) }}</td>
                                         </tr>
