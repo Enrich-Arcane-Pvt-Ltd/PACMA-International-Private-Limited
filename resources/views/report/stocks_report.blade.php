@@ -175,34 +175,38 @@
                                         <!-- Conditionally display this section only if $inventries has data -->
                                         @if (isset($inventries) && count($inventries) > 0)
                                             <div class="col-6 justify-content-start d-flex">
-                                                <div class="col-md-4 me-4">
-                                                    <label
+                                                <div class="col-md-5 me-3">
+                                                    <label class="form-label"
                                                         for="total_purchasing_amount">{{ __('Total Purchasing Amount') }}</label>
-                                                    <input id="total_purchasing_amount"
+                                                    <input type="text" id="total_purchasing_amount"
+                                                        class="form-control"
                                                         value="Rs. {{ number_format($totalPurchasingAmount, 2) }}"
                                                         readonly>
                                                 </div>
 
-                                                <div class="col-md-4">
-                                                    <label
+                                                <div class="col-md-5">
+                                                    <label class="form-label"
                                                         for="total_salling_amount">{{ __('Total Selling Amount') }}</label>
-                                                    <input id="total_salling_amount"
+                                                    <input type="text" id="total_salling_amount"
+                                                        class="form-control"
                                                         value="Rs. {{ number_format($totalSallingAmount, 2) }}" readonly>
                                                 </div>
                                             </div>
                                         @else
                                             <!-- Hidden fallback when $inventries is empty -->
                                             <div class="col-6 justify-content-start d-flex">
-                                                <div class="col-md-4 me-4">
-                                                    <label
+                                                <div class="col-md-5 me-3">
+                                                    <label class="form-label"
                                                         for="total_purchasing_amount">{{ __('Total Purchasing Amount') }}</label>
-                                                    <input id="total_purchasing_amount" value="Rs. 0.00">
+                                                    <input type="text" id="total_purchasing_amount"
+                                                        class="form-control" value="Rs. 0.00" readonly>
                                                 </div>
 
-                                                <div class="col-md-4">
-                                                    <label
+                                                <div class="col-md-5">
+                                                    <label class="form-label"
                                                         for="total_salling_amount">{{ __('Total Selling Amount') }}</label>
-                                                    <input id="total_salling_amount" value="Rs. 0.00">
+                                                    <input type="text" id="total_salling_amount"
+                                                        class="form-control" value="Rs. 0.00" readonly>
                                                 </div>
                                             </div>
                                         @endif

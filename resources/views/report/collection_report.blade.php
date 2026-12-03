@@ -65,7 +65,7 @@
                 }, {
                     extend: 'print',
                     title: function() {
-                        return "<h3>" + filename + oficcer + duration + "</h3>";
+                        return filename + oficcer + duration;
                     },
                     footer: true
                 }, {

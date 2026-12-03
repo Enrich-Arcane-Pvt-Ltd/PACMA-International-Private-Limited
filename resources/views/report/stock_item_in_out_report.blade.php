@@ -121,7 +121,7 @@
                 }, {
                     extend: 'print',
                     title: function() {
-                        return "<h4>" + filename + duration + "</h4>";
+                        return ecxelFilename + duration;
                     },
                     footer: true
                 }, {
