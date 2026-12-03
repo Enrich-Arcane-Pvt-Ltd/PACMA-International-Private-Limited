@@ -239,6 +239,11 @@
                                 $svcText = ($svcYears > 0 || $svcMonths > 0)
                                     ? trim(($svcYears > 0 ? $svcYears . ' ' . ($svcYears === 1 ? 'Year' : 'Years') : '') . ' ' . ($svcMonths > 0 ? $svcMonths . ' ' . ($svcMonths === 1 ? 'Month' : 'Months') : ''))
                                     : 'N/A';
+                                if (!empty($cd->business_duration)) {
+                                    $svcText = $cd->business_duration;
+                                }
+                                $officePhoneVal = !empty($customer->phone_office) ? $customer->phone_office : ($cd->phone_office ?? 'N/A');
+                                $monthlyIncomeVal = !empty($customer->monthly_income) ? $customer->monthly_income : ($cd->monthly_income ?? null);
                             @endphp
                             <h4 class="sub-title mt-4">{{ __('Application Form Additional Details') }}</h4>
                             <div class="row mb-3">
@@ -248,8 +253,8 @@
                                     <span><b>{{ __('Resident Period (Years)') }}: </b>{{ $cd->resident_period ?? 'N/A' }}</span><br>
                                     <span><b>{{ __('Preferred Payment Date') }}: </b>{{ $cd->preferred_payment_date ?? 'N/A' }}</span><br>
                                     <span><b>{{ __('Service Duration') }}: </b>{{ $svcText }}</span><br>
-                                    <span><b>{{ __('Office Telephone No.') }}: </b>{{ $cd->phone_office ?? 'N/A' }}</span><br>
-                                    <span><b>{{ __('Monthly Income') }}: </b>{{ !empty($cd->monthly_income) ? number_format((float)$cd->monthly_income, 2) : 'N/A' }}</span><br>
+                                    <span><b>{{ __('Office Telephone No.') }}: </b>{{ $officePhoneVal }}</span><br>
+                                    <span><b>{{ __('Monthly Income') }}: </b>{{ !empty($monthlyIncomeVal) ? number_format((float)$monthlyIncomeVal, 2) : 'N/A' }}</span><br>
                                 </div>
                                 <div class="col-md-4 mb-3">
                                     <span><b>{{ __('Other Income') }}: </b>{{ $cd->any_other_income_details ?? 'N/A' }}</span><br>
