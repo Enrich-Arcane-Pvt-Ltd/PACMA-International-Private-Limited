@@ -677,7 +677,7 @@
                                                 class="text-danger">*</span></th>
                                         <th>{{ __('Received Quantity') }}<span class="text-danger"> *</span></th>
                                         <th class="text-right">{{ __('Amount') }} ({{ $currencySymbol }})</th>
-                                        <th class="">{{ __('Serial & Warranty / Color') }} </th>
+                                        <th class="">{{ __('Serial Number / Color') }} </th>
                                         <th class="">{{ __('Action') }} </th>
                                     </tr>
                                 </thead>
@@ -793,7 +793,7 @@
                                         <td class="d-flex flex-nowrap">
                                             <button type="button"
                                                 class="btn btn-primary btn-action d-flex align-items-center justify-content-center add-serial-warranty-btn me-1"
-                                                data-toggle="tooltip" title="Add Serial & Warranty / Color ">
+                                                data-toggle="tooltip" title="Add Serial Number / Color">
                                                 <i class="fas fa-pencil-alt"></i>
                                             </button>
                                         </td>
@@ -846,7 +846,7 @@
         <div class="modal-dialog modal-lg" role="document">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title">{{ __('Add Serial & Warranty / Color') }}</h5>
+                    <h5 class="modal-title">{{ __('Add Serial Number / Color') }}</h5>
                     <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                         <span aria-hidden="true">&times;</span>
                     </button>

@@ -383,9 +383,9 @@
         </div>
 
         <div class="form-group col-md-6">
-            {{ Form::label('outstanding_amount', __('Outstanding Amount')) }}
+            {{ Form::label('down_payment', __('Down Payment')) }} <span class="text-danger">Please select an installment period before entering the Down Payment.</span>
             <div class="input-group colorpickerinput">
-                {{ Form::number('outstanding_amount', null, ['class' => 'form-control price', 'step' => '0.01', 'readonly' => 'readonly']) }}
+                {{ Form::number('down_payment', null, ['class' => 'form-control price', 'step' => '0.01', 'min' => '0', 'id' => 'down_payment', 'disabled' => true]) }}
                 <div class="input-group-append">
                     <div class="input-group-text">
                         {{ \Auth::user()->currencySymbol() }}
@@ -395,9 +395,9 @@
         </div>
 
         <div class="form-group col-md-6">
-            {{ Form::label('down_payment', __('Down Payment')) }} <span class="text-danger">Please select an installment period before entering the Down Payment.</span>
+            {{ Form::label('outstanding_amount', __('Outstanding Amount')) }}
             <div class="input-group colorpickerinput">
-                {{ Form::number('down_payment', null, ['class' => 'form-control price', 'step' => '0.01', 'min' => '0', 'id' => 'down_payment', 'disabled' => true]) }}
+                {{ Form::number('outstanding_amount', null, ['class' => 'form-control price', 'step' => '0.01', 'readonly' => 'readonly']) }}
                 <div class="input-group-append">
                     <div class="input-group-text">
                         {{ \Auth::user()->currencySymbol() }}

@@ -270,7 +270,6 @@
                             <tr>
                                 <th style="text-align: left;">Product Code</th>
                                 <th style="text-align: left;">Description</th>
-                                <th style="text-align: left;">Warranty</th>
                                 <th style="text-align: left;">Serial Number</th>
                                 <th class="text-center">Qty</th>
                                 <th class="text-right" style="white-space: nowrap; padding-right: 5px">Purchasing<br />
@@ -288,9 +287,6 @@
                                 <tr>
                                     <td style="text-align: left;">{{ $saleItem->products->barcode }}</td>
                                     <td style="text-align: left;">{{ $saleItem->products->name }}</td>
-                                    <td style="text-align: left;">
-                                        {{ $saleItem->warranty->warranty_number ?? '-' }}<br>{{ $saleItem->additional_warranty_description ?? '' }}
-                                    </td>
                                     @php
                                         $serialList = !empty($saleItem->serial_numbers) ? json_decode($saleItem->serial_numbers, true) : [];
                                         if (empty($serialList) && !empty($saleItem->warranty->serial_number)) {
@@ -320,7 +316,7 @@
 
                         <tfoot>
                             <tr>
-                                <th style="border-top: 1px ridge #000000;" colspan="8"></th>
+                                <th style="border-top: 1px ridge #000000;" colspan="7"></th>
 
                             </tr>
                         </tfoot>

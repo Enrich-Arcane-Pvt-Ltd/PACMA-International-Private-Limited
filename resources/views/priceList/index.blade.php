@@ -67,11 +67,9 @@
                                                         <tr role="row">
                                                             <th>{{ __('Product Code') }}</th>
                                                             <th>{{ __('Sub Category') }}</th>
+                                                            <th class="text-right">{{ __('Cash Price') }}
+                                                                ({{ $currencySymbol }})</th>
                                                             <th class="text-right">{{ __('Selling Price') }}
-                                                                ({{ $currencySymbol }})</th>
-                                                            <th class="text-right">{{ __('Discount') }}
-                                                                ({{ $currencySymbol }})</th>
-                                                            <th class="text-right">{{ __('Discount Cash Price') }}
                                                                 ({{ $currencySymbol }})</th>
                                                             {{-- <th>{{__('Product #')}}</th>
                                                         <th>{{__('Name')}}</th> --}}
@@ -97,15 +95,11 @@
                                                                     {{ $product->subCategoryDetails['name'] ?? '--' }}</td>
                                                                 <td class="stock_td description text-right"
                                                                     style="font-weight: bold;">
-                                                                    {{ $product->hire_price !== null ? number_format($product->hire_price, 2) : '--' }}
-                                                                </td>
-                                                                <td class="stock_td description text-right"
-                                                                    style="font-weight: bold;">
-                                                                    {{ $product->discount_price !== null ? number_format($product->discount_price, 2) : '--' }}
-                                                                </td>
-                                                                <td class="stock_td description text-right"
-                                                                    style="font-weight: bold;">
                                                                     {{ $product->sale_price !== null ? number_format($product->sale_price, 2) : '--' }}
+                                                                </td>
+                                                                <td class="stock_td description text-right"
+                                                                    style="font-weight: bold;">
+                                                                    {{ $product->hire_price !== null ? number_format($product->hire_price, 2) : '--' }}
                                                                 </td>
                                                                 {{-- <td class="stock_td">
                                                             {{ AUth::user()->productNumberFormat($product['product_id']) }}
