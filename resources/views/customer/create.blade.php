@@ -114,6 +114,7 @@
                     </div>
                     {{ Form::text('nic_no', null, array('class' => 'form-control', 'required' => 'required')) }}
                 </div>
+                <small id="nic_no_duplicate_error" class="text-danger font-weight-bold d-none mt-1"></small>
             </div>
         </div>
 
@@ -1040,6 +1041,12 @@
         $('form').on('submit', function(e) {
             e.preventDefault(); // Prevent default form submission
 
+            if ($('#nic_no').data('duplicate')) {
+                $('#nic_no').focus();
+                toastr.error($('#nic_no_duplicate_error').text() || 'Customer/Guarantor already exists with this NIC No.');
+                return false;
+            }
+
             var formData = new FormData(this);
 
             $.ajax({
@@ -1064,8 +1071,9 @@
                         window.location.href = "{{ route('customer.index') }}";
                     }
                 },
-                error: function() {
-                    toastr.error("Failed to submit Customer Create Form.");
+                error: function(xhr) {
+                    var msg = (xhr.responseJSON && xhr.responseJSON.message) ? xhr.responseJSON.message : "Failed to submit Customer Create Form.";
+                    toastr.error(msg);
                 }
             });
         });
@@ -1076,9 +1084,31 @@
         localStorage.removeItem('newCustomerButtonClickedAdvance');
     });
 
+    $(document).on('input', '#nic_no', function () {
+        $(this).removeClass('is-invalid').data('duplicate', false);
+        $('#nic_no_duplicate_error').addClass('d-none').text('');
+    });
+
     $(document).on('focusout', '#nic_no', function () {
-        var currentValue = $(this).val();
-        $(this).val(currentValue.toUpperCase());
+        var $nicInput = $(this);
+        var currentValue = $nicInput.val().trim().toUpperCase();
+        $nicInput.val(currentValue);
+
+        if (currentValue === '') {
+            $nicInput.removeClass('is-invalid').data('duplicate', false);
+            $('#nic_no_duplicate_error').addClass('d-none').text('');
+            return;
+        }
+
+        $.get("{{ route('customer.check_nic') }}", { nic_no: currentValue }, function (res) {
+            if (res && res.exists) {
+                $nicInput.addClass('is-invalid').data('duplicate', true);
+                $('#nic_no_duplicate_error').removeClass('d-none').text(res.message);
+            } else {
+                $nicInput.removeClass('is-invalid').data('duplicate', false);
+                $('#nic_no_duplicate_error').addClass('d-none').text('');
+            }
+        });
     });
 
     function previewCustomerPhoto(input) {
