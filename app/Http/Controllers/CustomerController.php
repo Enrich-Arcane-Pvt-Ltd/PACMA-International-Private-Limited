@@ -135,16 +135,6 @@ class CustomerController extends Controller
             $normalizedNic = strtoupper(trim($request->nic_no));
             $checkCustomer = Customer::whereRaw('UPPER(TRIM(nic_no)) = ?', [$normalizedNic])
                 ->where('branch_id', \Auth::user()->branchId())
-                ->where('id', '!=', $customer->id)
-                ->first();
-            if ($checkCustomer) {
-                $fullName = trim(($checkCustomer->title ? $checkCustomer->title . ' ' : '') . $checkCustomer->name);
-                return redirect()->route('customer.index')->with('error', __('An existing customer/guarantor already exists with this NIC No: ') . $fullName . ' (' . $checkCustomer->customer_id . ')');
-            }
-
-            $normalizedNic = strtoupper(trim($request->nic_no));
-            $checkCustomer = Customer::whereRaw('UPPER(TRIM(nic_no)) = ?', [$normalizedNic])
-                ->where('branch_id', \Auth::user()->branchId())
                 ->first();
             if ($checkCustomer) {
                 $fullName = trim(($checkCustomer->title ? $checkCustomer->title . ' ' : '') . $checkCustomer->name);

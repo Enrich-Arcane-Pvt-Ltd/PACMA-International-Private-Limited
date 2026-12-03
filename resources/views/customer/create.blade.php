@@ -13,28 +13,30 @@
     <h4 class="sub-title">{{__('Personal Info')}}</h4>
 
     <div class="row">
-        <div class="row">
-
-            <div class="col-md-4">
-                <div class="custom-control custom-radio d-none">
-                    <input type="radio" class="custom-control-input" id="2" name="type" value="2" checked="checked">
-                    <label class="custom-control-label" for="2">{{__('Customer')}}</label>
+        <div class="col-md-6">
+            <div class="form-group">
+                <label class="d-block">{{__('Type')}}</label>
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="custom-control custom-radio">
+                            <input type="radio" class="custom-control-input" id="0" name="type" value="0" checked="checked">
+                            <label class="custom-control-label" for="0">{{__('Customer')}}</label>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="custom-control custom-radio">
+                            <input type="radio" class="custom-control-input" id="1" name="type" value="1">
+                            <label class="custom-control-label" for="1">{{__('Guarantor')}}</label>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="custom-control custom-radio">
+                            <input type="radio" class="custom-control-input" id="2" name="type" value="2">
+                            <label class="custom-control-label" for="2">{{__('Both')}}</label>
+                        </div>
+                    </div>
                 </div>
             </div>
-
-            <div class="col-md-4">
-                <div class="custom-control custom-radio d-none">
-                    <input type="radio" class="custom-control-input" id="0" name="type" value="0">
-                    <label class="custom-control-label" for="0">{{__('Customer')}}</label>
-                </div>
-            </div>
-            <div class="col-md-4">
-                <div class="custom-control custom-radio d-none">
-                    <input type="radio" class="custom-control-input" id="1" name="type" value="1">
-                    <label class="custom-control-label" for="1">{{__('Guarantor')}}</label>
-                </div>
-            </div>
-
         </div>
     </div>
 
