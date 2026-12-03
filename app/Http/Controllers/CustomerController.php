@@ -54,6 +54,46 @@ class CustomerController extends Controller
     }
 
 
+    public function checkNic(Request $request)
+    {
+        $nic = strtoupper(trim((string) $request->input('nic_no', '')));
+        if ($nic === '') {
+            return response()->json(['exists' => false]);
+        }
+
+        $query = Customer::whereRaw('UPPER(TRIM(nic_no)) = ?', [$nic])
+            ->where('branch_id', \Auth::user()->branchId());
+
+        if ($request->filled('ignore_id')) {
+            $query->where('id', '!=', $request->input('ignore_id'));
+        }
+
+        $existing = $query->first();
+        if (!$existing) {
+            return response()->json(['exists' => false]);
+        }
+
+        $typeLabels = [
+            0 => __('Customer'),
+            1 => __('Guarantor'),
+            2 => __('Both (Customer & Guarantor)'),
+        ];
+        $typeLabel = $typeLabels[$existing->type] ?? __('Customer');
+        $fullName = trim(($existing->title ? $existing->title . ' ' : '') . $existing->name);
+
+        return response()->json([
+            'exists' => true,
+            'name' => $fullName,
+            'customer_id' => $existing->customer_id,
+            'type' => $typeLabel,
+            'message' => __('An existing :type already exists with this NIC No: :name (:id)', [
+                'type' => $typeLabel,
+                'name' => $fullName,
+                'id' => $existing->customer_id,
+            ]),
+        ]);
+    }
+
     public function create()
     {
         if (\Auth::user()->can('create customer')) {
@@ -92,11 +132,17 @@ class CustomerController extends Controller
                 return redirect()->route('customer.index')->with('error', $messages->first());
             }
 
-            $checkCustomer = Customer::where('nic_no', $request->nic_no)
+            $normalizedNic = strtoupper(trim($request->nic_no));
+            $checkCustomer = Customer::whereRaw('UPPER(TRIM(nic_no)) = ?', [$normalizedNic])
                 ->where('branch_id', \Auth::user()->branchId())
                 ->first();
             if ($checkCustomer) {
-                return redirect()->route('customer.index')->with('error', 'Customer Already Added!');
+                $fullName = trim(($checkCustomer->title ? $checkCustomer->title . ' ' : '') . $checkCustomer->name);
+                $msg = __('An existing customer/guarantor already exists with this NIC No: ') . $fullName . ' (' . $checkCustomer->customer_id . ')';
+                if ($request->ajax() || $request->wantsJson()) {
+                    return response()->json(['success' => false, 'message' => $msg], 422);
+                }
+                return redirect()->route('customer.index')->with('error', $msg);
             }
 
             // Initialize the image path variable
@@ -130,7 +176,7 @@ class CustomerController extends Controller
             $customer->title                 = $request->title;
             $customer->name                  = ucwords(strtolower(trim($request->name)));
             $customer->full_name             = ucwords(strtolower(trim($request->full_name)));
-            $customer->nic_no                = strtoupper($request->nic_no);
+            $customer->nic_no                = $normalizedNic;
             $customer->email                 = $request->email;
             $customer->dob                   = $request->dob;
             $customer->phone                 = $request->phone;
@@ -320,6 +366,16 @@ class CustomerController extends Controller
                 return redirect()->route('customer.index')->with('error', $messages->first());
             }
 
+            $normalizedNic = strtoupper(trim($request->nic_no));
+            $checkCustomer = Customer::whereRaw('UPPER(TRIM(nic_no)) = ?', [$normalizedNic])
+                ->where('branch_id', \Auth::user()->branchId())
+                ->where('id', '!=', $customer->id)
+                ->first();
+            if ($checkCustomer) {
+                $fullName = trim(($checkCustomer->title ? $checkCustomer->title . ' ' : '') . $checkCustomer->name);
+                return redirect()->route('customer.index')->with('error', __('An existing customer/guarantor already exists with this NIC No: ') . $fullName . ' (' . $checkCustomer->customer_id . ')');
+            }
+
             // Handle customer photo upload
             $imagePath = (!empty($customer->details) && !empty($customer->details->customer_photo))
                 ? $customer->details->customer_photo
@@ -365,7 +421,7 @@ class CustomerController extends Controller
             $customer->title                 = $request->title;
             $customer->name                  = ucwords(strtolower(trim($request->name)));
             $customer->full_name             = ucwords(strtolower(trim($request->full_name)));
-            $customer->nic_no                = strtoupper($request->nic_no);
+            $customer->nic_no                = $normalizedNic;
             $customer->email                 = $request->email;
             $customer->dob                   = $request->dob;
             $customer->phone                 = $request->phone;

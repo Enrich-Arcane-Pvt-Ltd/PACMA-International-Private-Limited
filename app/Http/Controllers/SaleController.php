@@ -415,6 +415,17 @@ class SaleController extends Controller
 
             // new working customer
             if ($request->customer_type == 2) {
+                $normalizedNic = strtoupper(trim((string) $request->customer_nic));
+                if ($normalizedNic !== '') {
+                    $existingCustomer = Customer::whereRaw('UPPER(TRIM(nic_no)) = ?', [$normalizedNic])
+                        ->where('branch_id', \Auth::user()->branchId())
+                        ->first();
+                    if ($existingCustomer) {
+                        $fullName = trim(($existingCustomer->title ? $existingCustomer->title . ' ' : '') . $existingCustomer->name);
+                        return redirect()->back()->withInput()->with('error', __('An existing customer/guarantor already exists with this NIC No: ') . $fullName . ' (' . $existingCustomer->customer_id . '). ' . __('Please select Regular Customers instead.'));
+                    }
+                }
+
                 $newCustomer = new customer();
                 $newCustomer->customer_id = $this->customerNumber();
                 $newCustomer->sale_customer_type = 1; //direct sale customer
@@ -422,7 +433,7 @@ class SaleController extends Controller
                 $newCustomer->name = ucwords(strtolower(trim($request->customer_name)));
                 $newCustomer->billing_name = ucwords(strtolower(trim($request->customer_name)));
                 $newCustomer->billing_address =  ucwords(strtolower(trim($request->customer_address)));
-                $newCustomer->nic_no = strtoupper($request->customer_nic);
+                $newCustomer->nic_no = $normalizedNic;
                 $newCustomer->address =  ucwords(strtolower(trim($request->customer_address)));
                 $newCustomer->phone_mobile = $request->customer_phone_no;
                 $newCustomer->branch_id = \Auth::user()->branchId();

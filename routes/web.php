@@ -1018,6 +1018,7 @@ Route::group(
         ],
     ],
     function () {
+        Route::get('customer/check-nic', 'CustomerController@checkNic')->name('customer.check_nic');
         Route::get('customer/{id}/show/', 'CustomerController@show')->name('customer.show');
         Route::resource('customer', 'CustomerController');
         Route::get('customer/block/{id}', 'CustomerController@block')->name('customer.block');

@@ -312,6 +312,7 @@
                 </div>
                 <input type="text" class="form-control font-style" name="customer_nic" id="customer_nic">
             </div>
+            <small id="customer_nic_duplicate_error" class="text-danger font-weight-bold d-none mt-1"></small>
         </div>
 
         <div class="form-group col-md-3" id="customer_phone_no_div">
@@ -1347,6 +1348,16 @@
 
     //form validation
     function validateForm(form) {
+        if ($('#customer_type').val() == '2' && $('#customer_nic').data('duplicate')) {
+            Swal.fire({
+                icon: 'error',
+                title: 'Duplicate NIC',
+                text: $('#customer_nic_duplicate_error').text() || 'An existing customer/guarantor already exists with this NIC No.'
+            });
+            $('#customer_nic').focus();
+            return false;
+        }
+
         var isValid = new Boolean();
         isValid = true;
         $(".se-pre-con").css({
@@ -1478,8 +1489,37 @@
         e.target.value = value;  // Set the formatted value back to the input
     });
 
+    $(document).on('change', '#customer_type', function () {
+        if ($(this).val() != '2') {
+            $('#customer_nic').removeClass('is-invalid').data('duplicate', false);
+            $('#customer_nic_duplicate_error').addClass('d-none').text('');
+        }
+    });
+
+    $(document).on('input', '#customer_nic', function () {
+        $(this).removeClass('is-invalid').data('duplicate', false);
+        $('#customer_nic_duplicate_error').addClass('d-none').text('');
+    });
+
     $(document).on('focusout', '#customer_nic', function () {
-        var currentValue = $(this).val();
-        $(this).val(currentValue.toUpperCase());
+        var $nicInput = $(this);
+        var currentValue = $nicInput.val().trim().toUpperCase();
+        $nicInput.val(currentValue);
+
+        if ($('#customer_type').val() != '2' || currentValue === '') {
+            $nicInput.removeClass('is-invalid').data('duplicate', false);
+            $('#customer_nic_duplicate_error').addClass('d-none').text('');
+            return;
+        }
+
+        $.get("{{ route('customer.check_nic') }}", { nic_no: currentValue }, function (res) {
+            if (res && res.exists) {
+                $nicInput.addClass('is-invalid').data('duplicate', true);
+                $('#customer_nic_duplicate_error').removeClass('d-none').text(res.message);
+            } else {
+                $nicInput.removeClass('is-invalid').data('duplicate', false);
+                $('#customer_nic_duplicate_error').addClass('d-none').text('');
+            }
+        });
     });
 </script>
