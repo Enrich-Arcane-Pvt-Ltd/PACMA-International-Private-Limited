@@ -9,6 +9,10 @@ class SMS extends Model
     // send sms
     public static function sendSMS($number = null, $message)
     {
+        // SMS gateway temporarily disabled — uncomment below to re-enable
+        return false;
+
+        /*
         if ($number != null) {
 
             $validatedNumber = self::validateNumber($number); // Pass number to validation function
@@ -38,6 +42,7 @@ class SMS extends Model
             }
         }
         return false;
+        */
     }
 
     // number validation - if the number includes 0 at the beginning and 9 digits relpace 0 with 94
