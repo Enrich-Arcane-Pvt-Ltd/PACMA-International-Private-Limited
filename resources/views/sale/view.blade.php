@@ -288,7 +288,8 @@ var card = elements.create('card', {style: style});
                                 <table class="table table-striped table-hover table-md">
                                     <thead>
                                         <tr>
-                                            <th>{{ __('Product Code & Serial Number') }}</th>
+                                            <th>{{ __('Product Code') }}</th>
+                                            <th>{{ __('Serial Number') }}</th>
                                             <th>{{ __('Product Discription') }}</th>
                                             <th>{{ __('Quantity') }}</th>
                                             <th width="10%">{{ __('Purchasing Price') }} ({{ $currencySymbol }})</th>
@@ -312,8 +313,10 @@ var card = elements.create('card', {style: style});
                                             <tr>
                                                 <td>
                                                     <p class="text-product">{{ $sales->products->barcode }}</p>
+                                                </td>
+                                                <td>
                                                     <p class="text-product">
-                                                        {{ $hirePurchaseDetail->warranty->serial_number ?? '' }}</p>
+                                                        {{ $hirePurchaseDetail->warranty->serial_number ?? '-' }}</p>
                                                 </td>
 
                                                 <td>
@@ -351,8 +354,21 @@ var card = elements.create('card', {style: style});
                                                 <tr>
                                                     <td>
                                                         <p class="text-product">{{ $sale->products->barcode }}</p>
-                                                        <p class="text-product">{{ $sale->warranty->serial_number ?? '' }}
-                                                        </p>
+                                                    </td>
+                                                    <td>
+                                                        @php
+                                                            $serialList = !empty($sale->serial_numbers) ? json_decode($sale->serial_numbers, true) : [];
+                                                            if (empty($serialList) && !empty($sale->warranty->serial_number)) {
+                                                                $serialList = [$sale->warranty->serial_number];
+                                                            }
+                                                        @endphp
+                                                        @if (!empty($serialList))
+                                                            @foreach ($serialList as $sn)
+                                                                <p class="text-product mb-0">{{ $sn }}</p>
+                                                            @endforeach
+                                                        @else
+                                                            <p class="text-product mb-0">-</p>
+                                                        @endif
                                                     </td>
                                                     <td>
                                                         <p class="text-product">{{ $sale->products->name }}</p>
@@ -379,24 +395,24 @@ var card = elements.create('card', {style: style});
                                     @if ($sales->sale_type == 1)
                                         <tfoot>
                                             <tr>
-                                                <td colspan="9"></td>
+                                                <td colspan="10"></td>
                                             </tr>
                                             {{-- @if ($sales->advance_amount > 0)
                                                 <tr>
-                                                    <td colspan="7"></td>
+                                                    <td colspan="8"></td>
                                                     <td colspan="2" class="text-right"><b>{{__('Advance Amount')}}</b>
                                                     </td>
                                                     <td class="text-right">{{__('Rs.')}} {{ number_format($sales->advance_amount, 2) }}</td>
                                                     </tr>
                                                     @endif --}}
                                             <tr>
-                                                <td colspan="7"></td>
+                                                <td colspan="8"></td>
                                                 <td colspan="2" class="text-right"><b>{{ __('Down Payement') }}</b></td>
                                                 <td class="text-right">
                                                     {{ number_format($sales->down_payment, 2) }}</td>
                                             </tr>
                                             <tr>
-                                                <td colspan="7"></td>
+                                                <td colspan="8"></td>
                                                 <td colspan="2" class="text-right"><b>{{ __('Interest Amount') }}</b>
                                                 </td>
                                                 <td class="text-right">
@@ -404,7 +420,7 @@ var card = elements.create('card', {style: style});
                                                 </td>
                                             </tr>
                                             <tr>
-                                                <td colspan="7"></td>
+                                                <td colspan="8"></td>
                                                 <td colspan="2" class="text-right">
                                                     <b>{{ __('Monthly Installment') }}</b>
                                                 </td>
@@ -413,7 +429,7 @@ var card = elements.create('card', {style: style});
                                                 </td>
                                             </tr>
                                             <tr>
-                                                <td colspan="7"></td>
+                                                <td colspan="8"></td>
                                                 <td colspan="2" class="text-right">
                                                     <b>{{ __('Total of Invesment shedule for payment') }}</b>
                                                 </td>
@@ -422,7 +438,7 @@ var card = elements.create('card', {style: style});
                                                 </td>
                                             </tr>
                                             <tr>
-                                                <td colspan="7"></td>
+                                                <td colspan="8"></td>
                                                 <td colspan="2" class="text-right">
                                                     <b>{{ __('Outstanding Balance') }}</b>
                                                 </td>
@@ -431,7 +447,7 @@ var card = elements.create('card', {style: style});
                                                 </td>
                                             </tr>
                                             <tr>
-                                                <td colspan="7"></td>
+                                                <td colspan="8"></td>
                                                 <td colspan="2" class="text-right"><b>{{ __('Document Charges') }}</b>
                                                 </td>
                                                 <td class="text-right">
@@ -440,7 +456,7 @@ var card = elements.create('card', {style: style});
                                             </tr>
                                             @if ($hirePurchaseDetail)
                                                 <tr>
-                                                    <td colspan="7"></td>
+                                                    <td colspan="8"></td>
                                                     <td colspan="2" class="text-right d-none">
                                                         <b>{{ __('Warranty Charges') }}</b>
                                                     </td>
@@ -453,7 +469,7 @@ var card = elements.create('card', {style: style});
                                     @if ($sales->modal_type == 2)
                                         <tfoot>
                                             <tr>
-                                                <td colspan="4"></td>
+                                                <td colspan="5"></td>
                                                 <td colspan="2" class="text-right"><b>{{ __('Total Amount') }}</b></td>
                                                 <td class="text-right">
                                                     {{ number_format($sales->net_amount, 2) }}</td>

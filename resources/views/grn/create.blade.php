@@ -3,7 +3,7 @@
     {{ __('GRN') }}
 @endsection
 @push('css-page')
-    <link rel="stylesheet" href="{{ asset('assets/css/grn-items.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/grn-items.css?v=2') }}">
 @endpush
 <style>
     .se-pre-con {
@@ -121,6 +121,10 @@
                     }
                     if (value[i].product_name) {
                         tr.attr('data-product-name', value[i].product_name);
+                        tr.find('.item_name').val(value[i].product_name);
+                    }
+                    if (value[i].product_model) {
+                        tr.find('.item_model').val(value[i].product_model);
                     }
                     changeItem(tr.find('.item'));
                 }
@@ -152,11 +156,10 @@
                         <span class="badge badge-primary px-3 py-1 font-weight-bold" style="font-size: 0.85rem;">
                             <i class="fas fa-barcode mr-1"></i> {{ __('Unit') }} #${index + 1}
                         </span>
-                        <span class="text-muted small font-weight-bold">${isFurniture ? '{{ __("Furniture Item") }}' : '{{ __("Standard Item") }}'}</span>
                     </div>
 
-                    <div class="row mb-3">
-                        <div class="col-md-6">
+                    <div class="row">
+                        <div class="col-12">
                             <label class="font-weight-bold text-dark mb-1 d-block">
                                 {{ __('Serial Number / Color') }} <span class="text-danger">*</span>
                             </label>
@@ -164,54 +167,6 @@
                                 name="serial_numbers[${productKey}][]" 
                                 value="${serial}" 
                                 placeholder="{{ __('Enter Serial Number / Color') }}" required>
-                        </div>
-                        <div class="col-md-6">
-                            <label class="font-weight-bold text-dark mb-1 d-block">
-                                {{ __('Warranty Card Number') }} ${warrantyRequiredTag}
-                            </label>
-                            <input type="text" class="form-control warranty-number-input" 
-                                name="warranty_numbers[${productKey}][]" 
-                                value="${warranty}" 
-                                placeholder="${isFurniture ? '{{ __("Optional") }}' : '{{ __("Enter Warranty Card Number") }}'}">
-                        </div>
-                    </div>
-
-                    <div class="row mb-3">
-                        <div class="col-md-5 ${index > 0 ? 'd-none' : ''}">
-                            <label class="font-weight-bold text-dark mb-1 d-block">
-                                {{ __('Warranty Period') }}
-                            </label>
-                            <div class="input-group">
-                                <input type="number" min="0" class="form-control warranty-period-input" 
-                                    value="${warrantyPeriod}" 
-                                    placeholder="e.g. 12">
-                                <div class="input-group-append">
-                                    <span class="input-group-text font-weight-bold text-muted">{{ __('Months') }}</span>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="${index > 0 ? 'col-12' : 'col-md-7'}">
-                            <label class="font-weight-bold text-dark mb-1 d-block">
-                                <i class="fas fa-camera text-primary mr-1"></i> {{ __('Warranty Card Photo / Document') }}
-                            </label>
-                            <input type="file" class="form-control warranty-file-input" 
-                                id="warranty_doc_${productKey}_${index}" 
-                                name="warranty_documents[${productKey}][${index}]" 
-                                accept="image/*,.pdf,.doc,.docx"
-                                style="height: 38px; padding: 5px 10px;">
-                            <div class="selected-file-preview small text-success mt-1 font-weight-bold" style="${docName ? '' : 'display:none;'}">
-                                ${docName ? '<i class="fas fa-check-circle text-success mr-1"></i> ' + docName : ''}
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="row ${index > 0 ? 'd-none' : ''}">
-                        <div class="col-12">
-                            <label class="font-weight-bold text-dark mb-1 d-block">
-                                {{ __('Additional Warranty Description / Terms') }} <span class="text-muted font-weight-normal small">({{ __('Optional') }})</span>
-                            </label>
-                            <input type="text" class="form-control warranty-desc-input" 
-                                value="${warrantyDesc}">
                         </div>
                     </div>
                 </div>
@@ -306,33 +261,16 @@
                                 <span class="text-muted small">${productName}</span>
                             </div>
                             <div class="row">
-                                <div class="col-md-6 mb-2">
+                                <div class="col-12 mb-2">
                                     <small class="text-muted d-block">{{ __('Serial Number / Color') }}</small>
                                     <strong>${pair.serial || '{{ __("N/A") }}'}</strong>
                                 </div>
-                                <div class="col-md-6 mb-2">
-                                    <small class="text-muted d-block">{{ __('Warranty Card Number') }}</small>
-                                    <strong>${pair.warranty || '{{ __("N/A") }}'}</strong>
-                                </div>
-                                <div class="col-md-6 mb-2">
-                                    <small class="text-muted d-block">{{ __('Warranty Period') }}</small>
-                                    <strong>${pair.warranty_period ? pair.warranty_period + ' {{ __("Months") }}' : '{{ __("N/A") }}'}</strong>
-                                </div>
-                                <div class="col-md-6 mb-2">
-                                    <small class="text-muted d-block">{{ __('Warranty Document') }}</small>
-                                    <strong>${pair.doc_name ? '<i class="fas fa-file-image text-primary mr-1"></i> ' + pair.doc_name : '{{ __("No Document Uploaded") }}'}</strong>
-                                </div>
-                                ${pair.additional_warranty_description ? `
-                                <div class="col-12 mt-1">
-                                    <small class="text-muted d-block">{{ __('Additional Details') }}</small>
-                                    <span>${pair.additional_warranty_description}</span>
-                                </div>` : ''}
                             </div>
                         </div>
                     `);
                 });
             } else {
-                viewContainer.append('<p class="text-muted text-center py-3">{{ __("No serial and warranty numbers available yet.") }}</p>');
+                viewContainer.append('<p class="text-muted text-center py-3">{{ __("No serial numbers / colors available yet.") }}</p>');
             }
 
             $('#serialWarrantyViewModal').modal('show');
@@ -352,9 +290,8 @@
             for (let i = 0; i < unitBlocks.length; i++) {
                 let $b = $(unitBlocks[i]);
                 let serial = $b.find('.serial-number-input').val().trim();
-                let warranty = $b.find('.warranty-number-input').val().trim();
 
-                // 1. Serial Number / Color is required for ALL items
+                // Serial Number / Color is required for ALL items
                 if (!serial) {
                     if (typeof Swal !== 'undefined') {
                         Swal.fire({
@@ -369,37 +306,17 @@
                     }
                     return false;
                 }
-
-                // 2. Warranty Number is required for non-furniture items
-                if (!isFurniture && !warranty) {
-                    if (typeof Swal !== 'undefined') {
-                        Swal.fire({
-                            icon: 'error',
-                            title: '{{ __("Warranty Card Required!") }}',
-                            html: `<b>${productName}</b>: {{ __("Warranty Number is required for item") }} #${i + 1}.`
-                        }).then(() => {
-                            $b.find('.warranty-number-input').focus();
-                        });
-                    } else {
-                        AppMessages.warning(`${productName}: Warranty Number is required for item #${i + 1}.`);
-                    }
-                    return false;
-                }
             }
 
-            var sharedWarrantyPeriod = unitBlocks.first().find('.warranty-period-input').val().trim();
-            var sharedWarrantyDescription = unitBlocks.first().find('.warranty-desc-input').val().trim();
             temporaryData[productID] = [];
             unitBlocks.each(function(i, el) {
                 let $b = $(el);
-                let fileInput = $b.find('.warranty-file-input')[0];
-                let fileName = (fileInput && fileInput.files && fileInput.files[0]) ? fileInput.files[0].name : ($b.find('.selected-file-preview').text().trim() || '');
                 temporaryData[productID].push({
                     serial: $b.find('.serial-number-input').val().trim(),
-                    warranty: $b.find('.warranty-number-input').val().trim(),
-                    warranty_period: sharedWarrantyPeriod,
-                    additional_warranty_description: sharedWarrantyDescription,
-                    doc_name: fileName
+                    warranty: '',
+                    warranty_period: '',
+                    additional_warranty_description: '',
+                    doc_name: ''
                 });
             });
 
@@ -456,20 +373,15 @@
                 var data = temporaryData[pId] || [];
 
                 if (data.length < qty) {
-                    validationError = `Please add Serial & Warranty details for <b>${pName}</b> (Required: ${qty}, Added: ${data.length}).`;
+                    validationError = `Please add Serial Number / Color details for <b>${pName}</b> (Required: ${qty}, Added: ${data.length}).`;
                     return;
                 }
 
                 for (var i = 0; i < qty; i++) {
                     var s = (data[i] && data[i].serial) ? data[i].serial.trim() : '';
-                    var w = (data[i] && data[i].warranty) ? data[i].warranty.trim() : '';
 
                     if (!s) {
                         validationError = `Serial Number / Color is required for <b>${pName}</b> (item #${i + 1}).`;
-                        return;
-                    }
-                    if (!isFurn && !w) {
-                        validationError = `Warranty Card is required for <b>${pName}</b> (item #${i + 1}). Non-furniture items require a Warranty Card.`;
                         return;
                     }
                 }
@@ -570,6 +482,8 @@
                     if (productObj.name || item.name) {
                         tr.attr('data-product-name', productObj.name || item.name || '');
                     }
+                    tr.find('.item_name').val(item.product_name || productObj.name || item.name || '');
+                    tr.find('.item_model').val(productObj.model || item.product_model || (productObj.brands && productObj.brands.name) || '');
                     $.ajax({
                         url: '{{ route('purchase-order.items') }}',
                         type: 'POST',
@@ -741,13 +655,7 @@
 
         })
 
-        // Cash Price typed by user -> auto calculate Retail Price (Cash Price + 38%), rounded to nearest integer
-        $(document).on('input', '.sale_price', function() {
-            var el = $(this).closest('tr');
-            var cash = parseFloat($(this).val()) || 0;
-            var retail = cash > 0 ? Math.round(cash * 1.38) : 0;
-            el.find('.hire_price').val(retail.toFixed(2));
-        });
+        // Selling Price is entered manually without auto-calculation
 
 
         $(document).on('click', '[data-repeater-create]', function() {
@@ -950,6 +858,8 @@
                                 <thead>
                                     <tr>
                                         <th>{{ __('Product Code') }}</th>
+                                        <th>{{ __('Item Name') }}</th>
+                                        <th>{{ __('Model') }}</th>
                                         <th class="text-center">{{ __('Unit Cost') }} ({{ $currencySymbol }})<span
                                                 class="text-danger"> *</span></th>
                                         {{-- <th>{{ __('Quantity') }}<span class="text-danger"> *</span></th> --}}
@@ -961,11 +871,11 @@
                                         <th class="text-center">{{ __('Cash Price') }} ({{ $currencySymbol }})<span
                                                 class="text-danger"> *</span>
                                         </th>
-                                        <th class="text-center">{{ __('Retail Price') }} ({{ $currencySymbol }})<span
+                                        <th class="text-center">{{ __('Selling Price') }} ({{ $currencySymbol }})<span
                                                 class="text-danger">
                                                 *</span> </th>
                                         <th class="text-center">{{ __('Amount') }} ({{ $currencySymbol }})</th>
-                                        <th class="">{{ __('Serial & Warranty / Color') }} </th>
+                                        <th class="">{{ __('Serial Number / Color') }} </th>
                                         <th>{{ __('Action') }}</th>
 
                                     </tr>
@@ -977,9 +887,15 @@
                                         {{ Form::hidden('id', $item->id ?? null, ['class' => 'form-control id']) }}
                                         {{ Form::hidden('quantity', $item->quantity ?? null, ['class' => 'd-none']) }}
                                         {{-- @dd($item ?? '') --}}
-                                        <td width="20%">
-                                            {{ Form::select('item', $product_services, null, ['class' => 'form-control font-style item', 'data-url' => route('proposal.product'), 'readonly' => 'readonly', 'disabled' => 'disabled', 'style' => 'min-width: 10rem;']) }}
+                                        <td width="15%">
+                                            {{ Form::select('item', $product_services, null, ['class' => 'form-control font-style item', 'data-url' => route('proposal.product'), 'readonly' => 'readonly', 'disabled' => 'disabled', 'style' => 'min-width: 9rem;']) }}
                                             <div class="row-serial-storage d-none"></div>
+                                        </td>
+                                        <td>
+                                            <input type="text" class="form-control item_name" readonly tabindex="-1" style="min-width: 10rem;">
+                                        </td>
+                                        <td>
+                                            <input type="text" class="form-control item_model" readonly tabindex="-1" style="min-width: 8rem;">
                                         </td>
                                         <td>
                                             <div class="form-group">
@@ -1075,13 +991,13 @@
                                                 <div class="d-flex align-items-center justify-content-center flex-nowrap" style="gap: 6px;">
                                                     <a data-toggle="modal" data-target="#serialWarrantyModal"
                                                         class="btn btn-primary btn-action add-serial-warranty-btn"
-                                                        data-toggle="tooltip" title="Add Serial & Warranty / Color ">
+                                                        data-toggle="tooltip" title="Add Serial Number / Color">
                                                         <i class="fas fa-plus"></i>
                                                     </a>
 
                                                     <a data-toggle="modal" data-target="#serialWarrantyViewModal"
                                                         class="btn btn-info btn-action view-serial-warranty-btn"
-                                                        data-toggle="tooltip" title="View Serial & Warranty / Color">
+                                                        data-toggle="tooltip" title="View Serial Number / Color">
                                                         <i class="fas fa-eye"></i>
                                                     </a>
                                                 </div>
@@ -1119,7 +1035,7 @@
                                     <div class="modal-dialog modal-lg" role="document">
                                         <div class="modal-content">
                                             <div class="modal-header">
-                                                <h5 class="modal-title">{{ __('Add Serial & Warranty / Color Details') }}</h5>
+                                                <h5 class="modal-title">{{ __('Add Serial Number / Color Details') }}</h5>
                                                 <button type="button" class="close" data-dismiss="modal"
                                                     aria-label="Close">
                                                     <span aria-hidden="true">&times;</span>
@@ -1146,7 +1062,7 @@
                                     <div class="modal-dialog modal-lg" role="document">
                                         <div class="modal-content">
                                             <div class="modal-header">
-                                                <h5 class="modal-title">{{ __('View Serial & Warranty Details') }}</h5>
+                                                <h5 class="modal-title">{{ __('View Serial Number / Color Details') }}</h5>
                                                 <button type="button" class="close" data-dismiss="modal"
                                                     aria-label="Close">
                                                     <span aria-hidden="true">&times;</span>
@@ -1168,11 +1084,15 @@
                                         <td>&nbsp;</td>
                                         <td>&nbsp;</td>
                                         <td>&nbsp;</td>
+                                        <td>&nbsp;</td>
+                                        <td>&nbsp;</td>
                                         <td colspan="2"><strong>{{ __('Sub Total') }}</strong></td>
                                         <td class="text-right subTotal">0.00</td>
                                         <td></td>
                                     </tr>
                                     <tr>
+                                        <td>&nbsp;</td>
+                                        <td>&nbsp;</td>
                                         <td>&nbsp;</td>
                                         <td>&nbsp;</td>
                                         <td>&nbsp;</td>

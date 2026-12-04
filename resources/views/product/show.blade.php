@@ -143,6 +143,10 @@
                                                     <td>{{ $product->productBrand->name ?? '-' }}</td>
                                                 </tr>
                                                 <tr>
+                                                    <th class="pl-0 w-25" scope="row"><strong>Model</strong></th>
+                                                    <td>{{ !empty($product->model) ? $product->model : '-' }}</td>
+                                                </tr>
+                                                <tr>
                                                     <th class="pl-0 w-25" scope="row"><strong>Main Category</strong></th>
                                                     <td>{{ $product->productCategory->name ?? '-' }}</td>
                                                 </tr>
@@ -166,11 +170,6 @@
                                         <a class="nav-link active show" id="product-detail-tab" data-toggle="tab"
                                             href="#product-detail" role="tab" aria-controls="description"
                                             aria-selected="true">Product Detail</a>
-                                    </li>
-                                    <li class="nav-item">
-                                        <a class="nav-link" id="warranty-detail-tab" data-toggle="tab"
-                                            href="#warranty-detail" role="tab" aria-controls="info"
-                                            aria-selected="false">Company Warranty Detail</a>
                                     </li>
                                     <li class="nav-item">
                                         <a class="nav-link" id="hire-purchase-detail-tab" data-toggle="tab"
@@ -205,11 +204,6 @@
                                                 </tr>
                                             </tbody>
                                         </table>
-                                    </div>
-
-                                    <div class="tab-pane fade" id="warranty-detail" role="tabpanel"
-                                        aria-labelledby="warranty-detail-tab">
-                                        @include('product.warranty-fields')
                                     </div>
 
                                     <div class="tab-pane fade" id="hire-purchase-detail" role="tabpanel"
@@ -268,7 +262,7 @@
                 $("#mdb-lightbox-ui").load("{{ asset('assets') }}/show/mdb-lightbox-ui.html");
             });
         });
-        $(document).addEventListener('DOMContentLoaded', function() {
+        $(document).ready(function() {
             const zoomLinks = document.querySelectorAll('.no-zoom a');
 
             zoomLinks.forEach(link => {

@@ -18,6 +18,40 @@
             font-weight: 400;
             color: var(--bs-body-color);
         }
+
+        .product-select-wrap .bootstrap-select {
+            width: 100% !important;
+        }
+
+        .product-select-wrap .bootstrap-select > .dropdown-toggle {
+            width: 100%;
+        }
+
+        .product-select-wrap .bootstrap-select .filter-option-inner-inner {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .product-select-wrap .bootstrap-select .dropdown-menu {
+            width: 100% !important;
+            min-width: 100% !important;
+            max-width: 100% !important;
+            box-sizing: border-box;
+        }
+
+        .product-select-wrap .bootstrap-select .dropdown-menu .inner,
+        .product-select-wrap .bootstrap-select ul.dropdown-menu.inner {
+            width: 100% !important;
+            min-width: 100% !important;
+            overflow-x: hidden !important;
+        }
+
+        .product-select-wrap .bootstrap-select .dropdown-menu li a,
+        .product-select-wrap .bootstrap-select .dropdown-menu li a span.text {
+            white-space: normal !important;
+            word-break: break-word;
+        }
     </style>
 
     <script type="text/javascript" src="{{ asset('js/html2pdf.bundle.min.js') }}"></script>
@@ -87,7 +121,7 @@
                 }, {
                     extend: 'print',
                     title: function() {
-                        return "<h4>" + filename + duration + "</h4>";
+                        return ecxelFilename + duration;
                     },
                     footer: true
                 }, {
@@ -140,7 +174,7 @@
                                     {{-- <div class="col-md-2">
                                         </div> --}}
 
-                                    <div class="col-md-3">
+                                    <div class="col-md-4 col-sm-12 mb-2 product-select-wrap">
                                         <label for="product">Product</label>
                                         <select class="form-control customer-sel font-style selectpicker" name="product"
                                             id="product" data-live-search="true" required>
@@ -255,7 +289,8 @@
 
                                         .table .thead-light th:nth-child(5),
                                         .table .thead-light th:nth-child(9),
-                                        .table .thead-light th:nth-child(11) {
+                                        .table .thead-light th:nth-child(12),
+                                        .table .thead-light th:nth-child(14) {
                                             border-right: 2px solid #7e7e7e;
                                         }
 
@@ -269,7 +304,8 @@
 
                                         .table tbody td:nth-child(5),
                                         .table tbody td:nth-child(9),
-                                        .table tbody td:nth-child(11) {
+                                        .table tbody td:nth-child(12),
+                                        .table tbody td:nth-child(14) {
                                             border-right: 2px solid #7e7e7e;
                                         }
                                     </style>
@@ -279,6 +315,7 @@
                                             <tr>
                                                 <th colspan="5" class="text-center ">In</th>
                                                 <th colspan="4" class="text-center  ">Out</th>
+                                                <th colspan="3" class="text-center  ">Return</th>
                                                 <th colspan="2" class="text-center  ">Balance</th>
                                                 <th class="text-center  ">Remarks</th>
                                             </tr>
@@ -292,6 +329,9 @@
                                                 <th> {{ __('Invoice Number') }}</th>
                                                 <th> {{ __('QTY') }}</th>
                                                 <th> {{ __('Total Purchase Price') }} ({{ $currencySymbol }})</th>
+                                                <th> {{ __('Return Date') }}</th>
+                                                <th> {{ __('Return Qty') }}</th>
+                                                <th> {{ __('Total Purchase Price') }} ({{ $currencySymbol }})</th>
                                                 <th> {{ __('Purchase Price') }} ({{ $currencySymbol }})</th>
                                                 <th> {{ __('Remaining Qty') }}</th>
                                                 <th> {{ __('Remarks') }}</th>
@@ -299,7 +339,15 @@
                                         </thead>
                                         <tbody>
                                             @if ($showTable == 'Yes')
+                                                @php
+                                                    $balancePurchasePrice = 0;
+                                                    $balanceQty = 0;
+                                                @endphp
                                                 @foreach ($invenvtories as $inventory)
+                                                    @php
+                                                        $balancePurchasePrice += $inventory->purchase_price * $inventory->grn_qty;
+                                                        $balanceQty += $inventory->grn_qty;
+                                                    @endphp
                                                     <tr>
                                                         <td>{{ $inventory->date }}</td>
                                                         <td>{{ Auth::user()->purchaseOrderNumberFormat($inventory->grns->order_id) }}
@@ -313,19 +361,17 @@
                                                         <td></td>
                                                         <td></td>
                                                         <td></td>
+                                                        <td></td>
+                                                        <td></td>
+                                                        <td></td>
+                                                        <td>{{ number_format($balancePurchasePrice, 2) }}</td>
+                                                        <td>{{ $balanceQty }}</td>
                                                         <td>
-                                                            {{ number_format($inventory->purchase_price * $inventory->grn_qty, 2) }}
+                                                            @if (!empty($inventory->supplier_invoice_number) && strpos($inventory->supplier_invoice_number, 'SRN-') === 0)
+                                                                {{ __('Customer Return') }} ({{ $inventory->supplier_invoice_number }})
+                                                            @endif
                                                         </td>
-                                                        <td>{{ $inventory->grn_qty }}</td>
-                                                        <td "></td>
-                                                                                                                                                                    </tr>
-                                                                                                                                                                    @php
-                                                                                                                                                                        $balancePurchasePrice =
-                                                                                                                                                                            $inventory->purchase_price *
-                                                                                                                                                                            $inventory->grn_qty;
-                                                                                                                                                                        $balanceQty =
-                                                                                                                                                                            $inventory->grn_qty;
-                                                                                                                                                                    @endphp
+                                                    </tr>
 
 
 
@@ -359,6 +405,9 @@
                                                             }
                                                             $balanceQty -= $sale->quantity;
                                                         @endphp
+                                                        <td></td>
+                                                        <td></td>
+                                                        <td></td>
                                                         <td>{{ number_format($balancePurchasePrice, 2) }}</td>
                                                         <td>{{ $balanceQty }}</td>
                                                         <td></td>
@@ -392,6 +441,9 @@
                                                             }
                                                             $balanceQty -= $saleItem->quantity;
                                                         @endphp
+                                                        <td></td>
+                                                        <td></td>
+                                                        <td></td>
                                                         <td>{{ number_format($balancePurchasePrice, 2) }}</td>
                                                         <td>{{ $balanceQty }}</td>
                                                         <td></td>
@@ -417,16 +469,50 @@
                                                                 $transferItem->purchase_price * $transferItem->quantity;
                                                             $balanceQty -= $transferItem->quantity;
                                                         @endphp
+                                                        <td></td>
+                                                        <td></td>
+                                                        <td></td>
                                                         <td>{{ number_format($balancePurchasePrice, 2) }}</td>
                                                         <td>{{ $balanceQty }}</td>
                                                         <td>{{ _('Transfers ' . $transferItem->stock_transfer_parent->branchto->name ?? '') }}
                                                             Branch</td>
                                                     </tr>
                                                 @endforeach
+
+                                                @foreach ($inventory->supplierReturnTransactions as $returnTx)
+                                                    <tr>
+                                                        <td></td>
+                                                        <td></td>
+                                                        <td></td>
+                                                        <td></td>
+                                                        <td></td>
+                                                        <td></td>
+                                                        <td></td>
+                                                        <td></td>
+                                                        <td></td>
+                                                        <td>{{ $returnTx->date }}</td>
+                                                        <td>{{ abs($returnTx->quantity) }}</td>
+                                                        <td>
+                                                            {{ number_format($inventory->purchase_price * abs($returnTx->quantity), 2) }}
+                                                        </td>
+                                                        @php
+                                                            $returnQty = abs($returnTx->quantity);
+                                                            $balancePurchasePrice -= $inventory->purchase_price * $returnQty;
+                                                            $balanceQty -= $returnQty;
+                                                        @endphp
+                                                        <td>{{ number_format($balancePurchasePrice, 2) }}</td>
+                                                        <td>{{ $balanceQty }}</td>
+                                                        <td>{{ __('Supplier Return') }}</td>
+                                                    </tr>
+                                                @endforeach
                                             @endforeach
 
                                             {{-- Inventories from Transfers --}}
                                             @foreach ($transfersInvenvtories as $inventory)
+                                                @php
+                                                    $balancePurchasePrice += $inventory->purchase_price * $inventory->grn_qty;
+                                                    $balanceQty += $inventory->grn_qty;
+                                                @endphp
                                                 <tr>
                                                     <td>{{ $inventory->date }}</td>
                                                     <td></td>
@@ -438,17 +524,20 @@
                                                     <td></td>
                                                     <td></td>
                                                     <td></td>
-                                                    <td>{{ number_format($inventory->purchase_price * $inventory->grn_qty, 2) }}
+                                                    <td></td>
+                                                    <td></td>
+                                                    <td></td>
+                                                    <td>{{ number_format($balancePurchasePrice, 2) }}
                                                     </td>
-                                                    <td>{{ $inventory->grn_qty }}</td>
-                                                    <td>{{ _('Purchased From ' . $inventory->transferFrom->name ?? '') }}
-                                                        Branch</td>
+                                                    <td>{{ $balanceQty }}</td>
+                                                    <td>
+                                                        @if (!empty($inventory->supplier_invoice_number) && strpos($inventory->supplier_invoice_number, 'SRN-') === 0)
+                                                            {{ __('Customer Return') }} ({{ $inventory->supplier_invoice_number }})
+                                                        @else
+                                                            {{ _('Purchased From ' . $inventory->transferFrom->name ?? '') }} Branch
+                                                        @endif
+                                                    </td>
                                                 </tr>
-                                                @php
-                                                    $balancePurchasePrice =
-                                                        $inventory->purchase_price * $inventory->grn_qty;
-                                                    $balanceQty = $inventory->grn_qty;
-                                                @endphp
 
                                                 @foreach ($inventory->sales as $sale)
                                                     <tr>
@@ -478,6 +567,9 @@
                                                             }
                                                             $balanceQty -= $sale->quantity;
                                                         @endphp
+                                                        <td></td>
+                                                        <td></td>
+                                                        <td></td>
                                                         <td>{{ number_format($balancePurchasePrice, 2) }}</td>
                                                         <td>{{ $balanceQty }}</td>
                                                         <td></td>
@@ -511,6 +603,9 @@
                                                             }
                                                             $balanceQty -= $saleItem->quantity;
                                                         @endphp
+                                                        <td></td>
+                                                        <td></td>
+                                                        <td></td>
                                                         <td>{{ number_format($balancePurchasePrice, 2) }}</td>
                                                         <td>{{ $balanceQty }}</td>
                                                         <td></td>
@@ -536,10 +631,40 @@
                                                                 $transferItem->purchase_price * $transferItem->quantity;
                                                             $balanceQty -= $transferItem->quantity;
                                                         @endphp
+                                                        <td></td>
+                                                        <td></td>
+                                                        <td></td>
                                                         <td>{{ number_format($balancePurchasePrice, 2) }}</td>
                                                         <td>{{ $balanceQty }}</td>
                                                         <td>{{ _('Transfers ' . $transferItem->stock_transfer_parent->branchto->name ?? '') }}
                                                             Branch</td>
+                                                    </tr>
+                                                @endforeach
+
+                                                @foreach ($inventory->supplierReturnTransactions as $returnTx)
+                                                    <tr>
+                                                        <td></td>
+                                                        <td></td>
+                                                        <td></td>
+                                                        <td></td>
+                                                        <td></td>
+                                                        <td></td>
+                                                        <td></td>
+                                                        <td></td>
+                                                        <td></td>
+                                                        <td>{{ $returnTx->date }}</td>
+                                                        <td>{{ abs($returnTx->quantity) }}</td>
+                                                        <td>
+                                                            {{ number_format($inventory->purchase_price * abs($returnTx->quantity), 2) }}
+                                                        </td>
+                                                        @php
+                                                            $returnQty = abs($returnTx->quantity);
+                                                            $balancePurchasePrice -= $inventory->purchase_price * $returnQty;
+                                                            $balanceQty -= $returnQty;
+                                                        @endphp
+                                                        <td>{{ number_format($balancePurchasePrice, 2) }}</td>
+                                                        <td>{{ $balanceQty }}</td>
+                                                        <td>{{ __('Supplier Return') }}</td>
                                                     </tr>
                                                 @endforeach
                                             @endforeach

@@ -58,7 +58,7 @@
             }, {
                 extend: 'print',
                 title: function () {
-                    return "<h4>" + filename + collectionName + duration + "</h4>";
+                    return filename + collectionName + duration;
                 },
                 footer: true
             }, {

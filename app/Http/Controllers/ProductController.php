@@ -58,7 +58,8 @@ class ProductController extends Controller
                             ->where('status', 1);
                     }),
                 ],
-                'name' => 'required',
+                'name' => 'required|string|max:191',
+                'model' => 'nullable|string|max:100',
                 'barcode' => 'required|unique:products',
                 // 'sale_price' => 'required|numeric',
                 // 'purchase_price' => 'required|numeric',
@@ -107,6 +108,9 @@ class ProductController extends Controller
             $product = new Product();
             $product->product_id = $this->productNumber();
             $product->name = $request->name;
+            if (\Schema::hasColumn('products', 'model')) {
+                $product->model = $request->filled('model') ? trim($request->model) : null;
+            }
             $product->barcode = $request->barcode;
             $product->serial_number = $request->serial_number;
             // $product->sale_price = $request->sale_price;
@@ -241,7 +245,8 @@ class ProductController extends Controller
                 'product_brand_id' => 'required',
                 'product_category_id' => 'required',
                 'product_sub_category_id' => 'required',
-                'name' => 'required',
+                'name' => 'required|string|max:191',
+                'model' => 'nullable|string|max:100',
                 'barcode' => ['required', Rule::unique('products', 'barcode')->ignore($product->id)],
                 // 'sale_price' => 'required|numeric',
                 // 'purchase_price' => 'required|numeric',
@@ -269,6 +274,9 @@ class ProductController extends Controller
             }
 
             $product->name = $request->name;
+            if (\Schema::hasColumn('products', 'model')) {
+                $product->model = $request->filled('model') ? trim($request->model) : null;
+            }
             $product->barcode = $request->barcode;
             $product->serial_number = $request->serial_number;
             // $product->sale_price = $request->sale_price;

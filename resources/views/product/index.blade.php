@@ -94,7 +94,11 @@
                                                                         {{ $product->barcode }}
                                                                     </a>
                                                                 </td>
-                                                                <td class="product_td align-middle">{{ $product->name }}
+                                                                <td class="product_td align-middle">
+                                                                    <div>{{ $product->name }}</div>
+                                                                    @if (!empty($product->model))
+                                                                        <small class="text-muted">{{ __('Model') }}: {{ $product->model }}</small>
+                                                                    @endif
                                                                 </td>
                                                                 {{-- <td class="product_td align-middle nowrap">
                                                             {{ $product->serial_number ?? "" }}</td> --}}

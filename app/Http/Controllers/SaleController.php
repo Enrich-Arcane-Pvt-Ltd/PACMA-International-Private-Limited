@@ -342,9 +342,10 @@ class SaleController extends Controller
                         'product' => 'required',
                         'unit_price' => 'required',
                         'quantity' => 'required',
-                        'gross_amount' => 'required',
-                        'gross_hire_price' => 'required',
-                        'net_amount' => 'required',
+                        'gross_amount' => 'required|numeric|min:0',
+                        'gross_hire_price' => 'required|numeric|min:0',
+                        'discount' => 'nullable|numeric|min:0',
+                        'net_amount' => 'required|numeric|min:0',
                         'bank' => 'required',
                         'inventory_id' => 'required',
                         'paid_amount' => 'required',
@@ -369,11 +370,14 @@ class SaleController extends Controller
             }
 
             if ($request->sale_type == 1) {
+                if ((float) ($request->discount ?? 0) > (float) $request->gross_hire_price) {
+                    return redirect()->back()->with('error', __('Discount cannot exceed Gross Selling Price!'));
+                }
                 if ((float)$request->down_payment > (float)$request->net_amount) {
-                    return redirect()->back()->with('error', __('Down Payment cannot exceed the Cash Price / Net Amount!'));
+                    return redirect()->back()->with('error', __('Down Payment cannot exceed the Net Amount!'));
                 }
                 if ((float)$request->gross_hire_price < (float)$request->net_amount) {
-                    return redirect()->back()->with('error', __('Gross Hire Price cannot be less than the Cash Price / Net Amount!'));
+                    return redirect()->back()->with('error', __('Gross Selling Price cannot be less than the Net Amount!'));
                 }
             }
 
@@ -411,6 +415,17 @@ class SaleController extends Controller
 
             // new working customer
             if ($request->customer_type == 2) {
+                $normalizedNic = strtoupper(trim((string) $request->customer_nic));
+                if ($normalizedNic !== '') {
+                    $existingCustomer = Customer::whereRaw('UPPER(TRIM(nic_no)) = ?', [$normalizedNic])
+                        ->where('branch_id', \Auth::user()->branchId())
+                        ->first();
+                    if ($existingCustomer) {
+                        $fullName = trim(($existingCustomer->title ? $existingCustomer->title . ' ' : '') . $existingCustomer->name);
+                        return redirect()->back()->withInput()->with('error', __('An existing customer/guarantor already exists with this NIC No: ') . $fullName . ' (' . $existingCustomer->customer_id . '). ' . __('Please select Regular Customers instead.'));
+                    }
+                }
+
                 $newCustomer = new customer();
                 $newCustomer->customer_id = $this->customerNumber();
                 $newCustomer->sale_customer_type = 1; //direct sale customer
@@ -418,7 +433,7 @@ class SaleController extends Controller
                 $newCustomer->name = ucwords(strtolower(trim($request->customer_name)));
                 $newCustomer->billing_name = ucwords(strtolower(trim($request->customer_name)));
                 $newCustomer->billing_address =  ucwords(strtolower(trim($request->customer_address)));
-                $newCustomer->nic_no = strtoupper($request->customer_nic);
+                $newCustomer->nic_no = $normalizedNic;
                 $newCustomer->address =  ucwords(strtolower(trim($request->customer_address)));
                 $newCustomer->phone_mobile = $request->customer_phone_no;
                 $newCustomer->branch_id = \Auth::user()->branchId();
@@ -513,7 +528,7 @@ class SaleController extends Controller
                 $sale->quantity     = $request->quantity;
                 $sale->gross_amount     = $request->gross_amount;
                 $sale->gross_hire_price = $request->gross_hire_price;
-                $sale->discount     = $request->discount;
+                $sale->discount     = $request->discount ?? 0;
                 $sale->net_amount     = $request->net_amount;
                 $sale->advance_amount     = $request->advance_amount;
 
@@ -801,25 +816,30 @@ class SaleController extends Controller
                     $saleItem->inventory_id = $item['inventory_id'];
 
                     $warranty = null;
-                    // Retrieve the warranty ID based on the serial number
-                    if (!empty($item['serial_card_no'])) {
-                        $warranty = \DB::table('product_warranty_serials')
-                            ->where('id', $item['product_warranty_serial_id'])
-                            ->first(); // Retrieve the first matching warranty
+                    $serialIds = [];
+                    if (!empty($item['product_warranty_serial_ids']) && is_array($item['product_warranty_serial_ids'])) {
+                        $serialIds = array_values(array_unique(array_filter(array_map('intval', $item['product_warranty_serial_ids']))));
+                    } elseif (!empty($item['product_warranty_serial_id'])) {
+                        $serialIds = [(int) $item['product_warranty_serial_id']];
+                    }
 
-                        if ($warranty) {
-                            // Save the warranty ID instead of the serial number
-                            $saleItem->product_warranty_id = $warranty->id; // Save the ID of the warranty
-                            // Update the status of the serial number
-                            \DB::table('product_warranty_serials')
-                                ->where('id', $warranty->id)
-                                ->update(['status' => 1]);
-                        } else {
-                            // Handle the case where the warranty is not found
-                            $saleItem->product_warranty_id = null; // or take appropriate action
+                    if (!empty($serialIds)) {
+                        $warranties = \DB::table('product_warranty_serials')
+                            ->whereIn('id', $serialIds)
+                            ->orderByRaw('FIELD(id, ' . implode(',', $serialIds) . ')')
+                            ->get();
+                        $warranty = $warranties->first();
+
+                        $saleItem->product_warranty_id = $warranty ? $warranty->id : null;
+                        if (\Schema::hasColumn('sale_items', 'serial_numbers')) {
+                            $serialList = $warranties->pluck('serial_number')->filter()->values()->toArray();
+                            $saleItem->serial_numbers = !empty($serialList) ? json_encode($serialList) : null;
                         }
+                        \DB::table('product_warranty_serials')
+                            ->whereIn('id', $serialIds)
+                            ->update(['status' => 1]);
                     } else {
-                        $saleItem->product_warranty_id = null; // Handle appropriately if no serial number is selected
+                        $saleItem->product_warranty_id = null;
                     }
 
                     if (isset($item['warranty_document'])) {
@@ -835,9 +855,9 @@ class SaleController extends Controller
                     }
 
                     // $saleItem->product_warranty_id = $item['product_warranty_id'];
-                    $saleItem->warranty_period = $item['warranty_period'];
-                    $saleItem->warranty_charges = $item['warranty_charges'];
-                    $saleItem->additional_warranty_description = $item['additional_warranty_description'];
+                    $saleItem->warranty_period = $item['warranty_period'] ?? 0;
+                    $saleItem->warranty_charges = $item['warranty_charges'] ?? 0;
+                    $saleItem->additional_warranty_description = $item['additional_warranty_description'] ?? null;
                     $saleItem->created_by = $userId;
                     $saleItem->save();
 
@@ -1437,11 +1457,14 @@ class SaleController extends Controller
             }
 
             if ($request->sale_type == 1) {
+                if ((float) ($request->discount ?? 0) > (float) $request->gross_hire_price) {
+                    return redirect()->back()->with('error', __('Discount cannot exceed Gross Selling Price!'));
+                }
                 if ((float)$request->down_payment > (float)$request->net_amount) {
-                    return redirect()->back()->with('error', __('Down Payment cannot exceed the Cash Price / Net Amount!'));
+                    return redirect()->back()->with('error', __('Down Payment cannot exceed the Net Amount!'));
                 }
                 if ((float)$request->gross_hire_price < (float)$request->net_amount) {
-                    return redirect()->back()->with('error', __('Gross Hire Price cannot be less than the Cash Price / Net Amount!'));
+                    return redirect()->back()->with('error', __('Gross Selling Price cannot be less than the Net Amount!'));
                 }
             }
 
@@ -1530,7 +1553,7 @@ class SaleController extends Controller
                 $sale->unit_price     = $request->unit_price;
                 $sale->quantity     = $request->quantity;
                 $sale->gross_amount     = $request->gross_amount;
-                $sale->discount     = $request->discount;
+                $sale->discount     = $request->discount ?? 0;
                 $sale->net_amount     = $request->net_amount;
                 $sale->advance_amount     = $request->advance_amount;
 
@@ -1790,9 +1813,9 @@ class SaleController extends Controller
                         $saleItem->warranty_document = $item['warranty_document_path'];
                     }
                     // $saleItem->product_warranty_id = $item['product_warranty_id'];
-                    $saleItem->warranty_period = $item['warranty_period'];
-                    $saleItem->warranty_charges = $item['warranty_charges'];
-                    $saleItem->additional_warranty_description = $item['additional_warranty_description'];
+                    $saleItem->warranty_period = $item['warranty_period'] ?? 0;
+                    $saleItem->warranty_charges = $item['warranty_charges'] ?? 0;
+                    $saleItem->additional_warranty_description = $item['additional_warranty_description'] ?? null;
                     $saleItem->created_by = $userId;
                     $saleItem->save();
 

@@ -227,10 +227,9 @@
                 <div class="row">
                     <div class="col-12" id="bill-container">
                         <div class="card br-4 cus_show">
-                            <div class="card-header">
-                                <div class="d-flex justify-content-between w-100">
-                                    <div class="table-responsive" style="overflow-x: auto;">
-                                        <table class="table table-flush tbl-scrl" id="report-dataTable">
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table class="table table-flush w-100" id="report-dataTable">
                                             <thead class="thead-light">
                                                 <tr>
                                                     <th> {{ __('Selling Date') }}</th>
@@ -350,19 +349,18 @@
                                                                         <td>{{ number_format($saleInfoList->inventory->purchase_price ?? 0, 2) }}
                                                                         </td>
 
-                                                                        <td>{{ number_format($saleInfoList->inventory->sale_price ?? 0, 2) }}
+                                                                        <td>{{ number_format($saleInfoList->unit_price ?? ($saleInfoList->inventory->sale_price ?? 0), 2) }}
                                                                         </td>
 
                                                                         <td>{{ number_format(($saleInfoList->inventory->purchase_price ?? 0) * $saleInfoList->quantity, 2) }}
                                                                         </td>
 
-                                                                        <td>{{ number_format(($saleInfoList->inventory->sale_price ?? 0) * $saleInfoList->quantity, 2) }}
+                                                                        <td>{{ number_format(($saleInfoList->unit_price ?? ($saleInfoList->inventory->sale_price ?? 0)) * $saleInfoList->quantity, 2) }}
                                                                         </td>
 
                                                                         @php
                                                                             $total_sale_price +=
-                                                                                ($saleInfoList->inventory->sale_price ??
-                                                                                    0) *
+                                                                                ($saleInfoList->unit_price ?? ($saleInfoList->inventory->sale_price ?? 0)) *
                                                                                 $saleInfoList->quantity;
                                                                             $total_purchase_price +=
                                                                                 ($saleInfoList->inventory
@@ -381,8 +379,7 @@
                                                                                 $saleInfoList->inventory
                                                                                     ->purchase_price ?? 0;
                                                                             $total_unit_selling_price +=
-                                                                                $saleInfoList->inventory->sale_price ??
-                                                                                0;
+                                                                                $saleInfoList->unit_price ?? ($saleInfoList->inventory->sale_price ?? 0);
                                                                             $total_discount +=
                                                                                 $saleInfoList->discount ?? 0;
                                                                         @endphp
@@ -547,19 +544,18 @@
                                                                     <td>{{ number_format($saleInfoList->inventory->purchase_price ?? 0, 2) }}
                                                                     </td>
 
-                                                                    <td>{{ number_format($saleInfoList->inventory->sale_price ?? 0, 2) }}
+                                                                    <td>{{ number_format($saleInfoList->unit_price ?? ($saleInfoList->inventory->sale_price ?? 0), 2) }}
                                                                     </td>
 
                                                                     <td>{{ number_format(($saleInfoList->inventory->purchase_price ?? 0) * $saleInfoList->quantity, 2) }}
                                                                     </td>
 
-                                                                    <td>{{ number_format(($saleInfoList->inventory->sale_price ?? 0) * $saleInfoList->quantity, 2) }}
+                                                                    <td>{{ number_format(($saleInfoList->unit_price ?? ($saleInfoList->inventory->sale_price ?? 0)) * $saleInfoList->quantity, 2) }}
                                                                     </td>
 
                                                                     @php
                                                                         $total_sale_price +=
-                                                                            ($saleInfoList->inventory->sale_price ??
-                                                                                0) *
+                                                                            ($saleInfoList->unit_price ?? ($saleInfoList->inventory->sale_price ?? 0)) *
                                                                             $saleInfoList->quantity;
                                                                         $total_purchase_price +=
                                                                             ($saleInfoList->inventory->purchase_price ??
@@ -576,7 +572,7 @@
                                                                             $saleInfoList->inventory->purchase_price ??
                                                                             0;
                                                                         $total_unit_selling_price +=
-                                                                            $saleInfoList->inventory->sale_price ?? 0;
+                                                                            $saleInfoList->unit_price ?? ($saleInfoList->inventory->sale_price ?? 0);
                                                                         $total_discount += $saleInfoList->discount ?? 0;
                                                                     @endphp
 
@@ -744,19 +740,18 @@
                                                                             <td>{{ number_format($saleItem->inventory->purchase_price ?? 0, 2) }}
                                                                             </td>
 
-                                                                            <td>{{ number_format($saleItem->inventory->sale_price ?? 0, 2) }}
+                                                                            <td>{{ number_format($saleItem->unit_price ?? ($saleItem->inventory->sale_price ?? 0), 2) }}
                                                                             </td>
 
                                                                             <td>{{ number_format(($saleItem->inventory->purchase_price ?? 0) * $saleItem->quantity, 2) }}
                                                                             </td>
 
-                                                                            <td>{{ number_format(($saleItem->inventory->sale_price ?? 0) * $saleItem->quantity, 2) }}
+                                                                            <td>{{ number_format(($saleItem->unit_price ?? ($saleItem->inventory->sale_price ?? 0)) * $saleItem->quantity, 2) }}
                                                                             </td>
 
                                                                             @php
                                                                                 $total_sale_price +=
-                                                                                    ($saleItem->inventory->sale_price ??
-                                                                                        0) *
+                                                                                    ($saleItem->unit_price ?? ($saleItem->inventory->sale_price ?? 0)) *
                                                                                     $saleItem->quantity;
                                                                                 $total_purchase_price +=
                                                                                     ($saleItem->inventory
@@ -775,8 +770,7 @@
                                                                                     $saleItem->inventory
                                                                                         ->purchase_price ?? 0;
                                                                                 $total_unit_selling_price +=
-                                                                                    $saleItem->inventory->sale_price ??
-                                                                                    0;
+                                                                                    $saleItem->unit_price ?? ($saleItem->inventory->sale_price ?? 0);
                                                                                 $total_discount +=
                                                                                     $saleItem->discount ?? 0;
                                                                             @endphp
@@ -880,19 +874,18 @@
                                                                         <td>{{ number_format($saleItem->inventory->purchase_price ?? 0, 2) }}
                                                                         </td>
 
-                                                                        <td>{{ number_format($saleItem->inventory->sale_price ?? 0, 2) }}
+                                                                        <td>{{ number_format($saleItem->unit_price ?? ($saleItem->inventory->sale_price ?? 0), 2) }}
                                                                         </td>
 
                                                                         <td>{{ number_format(($saleItem->inventory->purchase_price ?? 0) * $saleItem->quantity, 2) }}
                                                                         </td>
 
-                                                                        <td>{{ number_format(($saleItem->inventory->sale_price ?? 0) * $saleItem->quantity, 2) }}
+                                                                        <td>{{ number_format(($saleItem->unit_price ?? ($saleItem->inventory->sale_price ?? 0)) * $saleItem->quantity, 2) }}
                                                                         </td>
 
                                                                         @php
                                                                             $total_sale_price +=
-                                                                                ($saleItem->inventory->sale_price ??
-                                                                                    0) *
+                                                                                ($saleItem->unit_price ?? ($saleItem->inventory->sale_price ?? 0)) *
                                                                                 $saleItem->quantity;
                                                                             $total_purchase_price +=
                                                                                 ($saleItem->inventory->purchase_price ??
@@ -909,7 +902,7 @@
                                                                                 $saleItem->inventory->purchase_price ??
                                                                                 0;
                                                                             $total_unit_selling_price +=
-                                                                                $saleItem->inventory->sale_price ?? 0;
+                                                                                $saleItem->unit_price ?? ($saleItem->inventory->sale_price ?? 0);
                                                                             $total_discount += $saleItem->discount ?? 0;
                                                                         @endphp
 
@@ -991,7 +984,6 @@
                                                 @endif
                                             </tfoot>
                                         </table>
-                                    </div>
                                 </div>
                             </div>
 

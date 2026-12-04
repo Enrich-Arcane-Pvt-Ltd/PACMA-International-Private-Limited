@@ -13,28 +13,30 @@
     <h4 class="sub-title">{{__('Personal Info')}}</h4>
 
     <div class="row">
-        <div class="row">
-
-            <div class="col-md-4">
-                <div class="custom-control custom-radio d-none">
-                    <input type="radio" class="custom-control-input" id="2" name="type" value="2" checked="checked">
-                    <label class="custom-control-label" for="2">{{__('Customer')}}</label>
+        <div class="col-md-6">
+            <div class="form-group">
+                <label class="d-block">{{__('Type')}}</label>
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="custom-control custom-radio">
+                            <input type="radio" class="custom-control-input" id="0" name="type" value="0" checked="checked">
+                            <label class="custom-control-label" for="0">{{__('Customer')}}</label>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="custom-control custom-radio">
+                            <input type="radio" class="custom-control-input" id="1" name="type" value="1">
+                            <label class="custom-control-label" for="1">{{__('Guarantor')}}</label>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="custom-control custom-radio">
+                            <input type="radio" class="custom-control-input" id="2" name="type" value="2">
+                            <label class="custom-control-label" for="2">{{__('Both')}}</label>
+                        </div>
+                    </div>
                 </div>
             </div>
-
-            <div class="col-md-4">
-                <div class="custom-control custom-radio d-none">
-                    <input type="radio" class="custom-control-input" id="0" name="type" value="0">
-                    <label class="custom-control-label" for="0">{{__('Customer')}}</label>
-                </div>
-            </div>
-            <div class="col-md-4">
-                <div class="custom-control custom-radio d-none">
-                    <input type="radio" class="custom-control-input" id="1" name="type" value="1">
-                    <label class="custom-control-label" for="1">{{__('Guarantor')}}</label>
-                </div>
-            </div>
-
         </div>
     </div>
 
@@ -114,6 +116,7 @@
                     </div>
                     {{ Form::text('nic_no', null, array('class' => 'form-control', 'required' => 'required')) }}
                 </div>
+                <small id="nic_no_duplicate_error" class="text-danger font-weight-bold d-none mt-1"></small>
             </div>
         </div>
 
@@ -1040,6 +1043,12 @@
         $('form').on('submit', function(e) {
             e.preventDefault(); // Prevent default form submission
 
+            if ($('#nic_no').data('duplicate')) {
+                $('#nic_no').focus();
+                toastr.error($('#nic_no_duplicate_error').text() || 'Customer/Guarantor already exists with this NIC No.');
+                return false;
+            }
+
             var formData = new FormData(this);
 
             $.ajax({
@@ -1064,8 +1073,9 @@
                         window.location.href = "{{ route('customer.index') }}";
                     }
                 },
-                error: function() {
-                    toastr.error("Failed to submit Customer Create Form.");
+                error: function(xhr) {
+                    var msg = (xhr.responseJSON && xhr.responseJSON.message) ? xhr.responseJSON.message : "Failed to submit Customer Create Form.";
+                    toastr.error(msg);
                 }
             });
         });
@@ -1076,9 +1086,31 @@
         localStorage.removeItem('newCustomerButtonClickedAdvance');
     });
 
+    $(document).on('input', '#nic_no', function () {
+        $(this).removeClass('is-invalid').data('duplicate', false);
+        $('#nic_no_duplicate_error').addClass('d-none').text('');
+    });
+
     $(document).on('focusout', '#nic_no', function () {
-        var currentValue = $(this).val();
-        $(this).val(currentValue.toUpperCase());
+        var $nicInput = $(this);
+        var currentValue = $nicInput.val().trim().toUpperCase();
+        $nicInput.val(currentValue);
+
+        if (currentValue === '') {
+            $nicInput.removeClass('is-invalid').data('duplicate', false);
+            $('#nic_no_duplicate_error').addClass('d-none').text('');
+            return;
+        }
+
+        $.get("{{ route('customer.check_nic') }}", { nic_no: currentValue }, function (res) {
+            if (res && res.exists) {
+                $nicInput.addClass('is-invalid').data('duplicate', true);
+                $('#nic_no_duplicate_error').removeClass('d-none').text(res.message);
+            } else {
+                $nicInput.removeClass('is-invalid').data('duplicate', false);
+                $('#nic_no_duplicate_error').addClass('d-none').text('');
+            }
+        });
     });
 
     function previewCustomerPhoto(input) {
@@ -1130,11 +1162,57 @@
             });
 
             $('#btn_use_my_location').off('click.custMap').on('click.custMap', function () {
-                if (!navigator.geolocation) return;
-                navigator.geolocation.getCurrentPosition(function (pos) {
-                    setCoords(pos.coords.latitude, pos.coords.longitude);
-                    map.setView([pos.coords.latitude, pos.coords.longitude], 16);
-                });
+                var $btn = $(this);
+                var origHtml = $btn.html();
+                $btn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin mr-1"></i> Locating...');
+
+                function restoreBtn() {
+                    $btn.prop('disabled', false).html(origHtml);
+                }
+
+                function fallbackByIp(reason) {
+                    fetch('https://get.geojs.io/v1/ip/geo.json')
+                        .then(function (r) { return r.json(); })
+                        .then(function (data) {
+                            var lat = parseFloat(data && data.latitude);
+                            var lng = parseFloat(data && data.longitude);
+                            if (!isNaN(lat) && !isNaN(lng)) {
+                                setCoords(lat, lng);
+                                map.setView([lat, lng], 14);
+                                if (typeof AppMessages !== 'undefined' && AppMessages.info) {
+                                    AppMessages.info('Approximate location set from your network. You can drag the pin to adjust.');
+                                }
+                            } else if (typeof AppMessages !== 'undefined' && AppMessages.warning) {
+                                AppMessages.warning(reason || 'Unable to detect your current location.');
+                            }
+                        })
+                        .catch(function () {
+                            if (typeof AppMessages !== 'undefined' && AppMessages.warning) {
+                                AppMessages.warning(reason || 'Unable to detect your current location. Please click on the map or drag the pin.');
+                            }
+                        })
+                        .finally(restoreBtn);
+                }
+
+                if (!navigator.geolocation) {
+                    fallbackByIp('Geolocation is not supported by your browser.');
+                    return;
+                }
+
+                navigator.geolocation.getCurrentPosition(
+                    function (pos) {
+                        setCoords(pos.coords.latitude, pos.coords.longitude);
+                        map.setView([pos.coords.latitude, pos.coords.longitude], 16);
+                        restoreBtn();
+                    },
+                    function (err) {
+                        var msg = (err && err.code === 1)
+                            ? 'Location permission denied or blocked on non-HTTPS connection.'
+                            : 'Could not get GPS location.';
+                        fallbackByIp(msg);
+                    },
+                    { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+                );
             });
 
             setTimeout(function () { map.invalidateSize(); }, 300);

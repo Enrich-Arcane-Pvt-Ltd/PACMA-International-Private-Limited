@@ -276,24 +276,21 @@
                         <tfoot>
                             <tr>
                                 <th colspan="4">
-                                    <table>
-                                        <tr style="text-align: left;">
-                                            <th>Warranty Card No :
-                                                {{ $hirePurchaseDetail->warranty->warranty_number ?? '' }}</th>
+                                    <table style="width: 100%;">
+                                        <tr>
+                                            <th style="text-align: left;"></th>
+                                            <th style="text-align: right;">
+                                                @if ($advancePaymentDetail)
+                                                    Advance Payment Date : {{ $advancePaymentDetail->advance_date ?? '' }}
+                                                @endif
+                                            </th>
                                         </tr>
 
                                         <tr style="text-align: left;">
-                                            <th>
+                                            <th colspan="2">
                                                 <p>{{ $hirePurchaseDetail->additional_warranty_description ?? '' }}</p>
                                             </th>
                                         </tr>
-                                        @if ($advancePaymentDetail)
-                                            <tr style="text-align: left;">
-                                                <th>Advance Payment Date :
-                                                    {{ $advancePaymentDetail->advance_date ?? '' }}
-                                                </th>
-                                            </tr>
-                                        @endif
                                     </table>
                                 </th>
                             </tr>
@@ -304,13 +301,7 @@
                                 <th style="width: 40%;">
                                     <table style="text-align: left;">
                                         <tr>
-                                            <td class="text-left">Cash Price :</td>
-                                            <td class="text-right">{{ $currencySymbol }}
-                                                {{ number_format($invoice->sales->net_amount ?? 0, 2) }}
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                            <td class="text-left">Gross Hire Price :</td>
+                                            <td class="text-left">Selling Price :</td>
                                             <td class="text-right">{{ $currencySymbol }}
                                                 {{ number_format($invoice->sales->gross_hire_price ?? 0, 2) }}</td>
                                         </tr>

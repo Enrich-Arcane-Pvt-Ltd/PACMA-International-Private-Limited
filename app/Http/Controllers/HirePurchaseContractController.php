@@ -76,7 +76,19 @@ class HirePurchaseContractController extends Controller
                 ->where('sales.id', $id)
                 ->first();
             $currencySymbol = $this->currencySymbol;
-            return view('hire_purchase_contract.view', compact('sales', 'created', 'introducer', 'currencySymbol'));
+            $today = Carbon::today()->format('Y-m-d');
+            $arrearsAmount = 0;
+            if ($sales && $sales->installments) {
+                $sales->load('installments.installmentAdvances');
+                foreach ($sales->installments as $installment) {
+                    if ((int) $installment->status !== 1 && ((int) $installment->status === 3 || $installment->installment_date < $today)) {
+                        $baseDue = $installment->total_amount_to_pay !== null ? (float) $installment->total_amount_to_pay : (float) $installment->amount;
+                        $advancePaid = (float) $installment->installmentAdvances->sum('advance_amount');
+                        $arrearsAmount += max(0, $baseDue - $advancePaid);
+                    }
+                }
+            }
+            return view('hire_purchase_contract.view', compact('sales', 'created', 'introducer', 'currencySymbol', 'arrearsAmount'));
         } else {
             return redirect()->back()->with('error', __('Permission denied.'));
         }

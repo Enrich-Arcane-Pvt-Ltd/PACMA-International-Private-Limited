@@ -100,7 +100,7 @@
         </div>
     </div>
 
-    <div class="col-lg-8 col-md-8 col-sm-8">
+    <div class="col-lg-4 col-md-4 col-sm-4">
         <div class="form-group">
             {{ Form::label('name', __('Name'), ['class' => '']) }}<span class="text-danger">*</span>
             <div class="input-group">
@@ -109,7 +109,21 @@
                         <i class="fas fa-boxes"></i>
                     </div>
                 </div>
-                {{ Form::text('name', null, ['class' => 'form-control', 'required' => 'required']) }}
+                {{ Form::text('name', null, ['class' => 'form-control', 'required' => 'required', 'maxlength' => '191']) }}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4 col-md-4 col-sm-4">
+        <div class="form-group">
+            {{ Form::label('model', __('Model'), ['class' => '']) }}
+            <div class="input-group">
+                <div class="input-group-prepend">
+                    <div class="input-group-text">
+                        <i class="fas fa-cube"></i>
+                    </div>
+                </div>
+                {{ Form::text('model', null, ['class' => 'form-control', 'maxlength' => '100', 'placeholder' => __('Enter Model')]) }}
             </div>
         </div>
     </div>
@@ -235,7 +249,7 @@
             onchange="uploadFile_1()" style="overflow: hidden;" accept="image/*" />
 
         <div class="image_container">
-            <img src="{{ $product->image_1 }}" id="image_preview_1" />
+            <img src="{{ !empty($product->image_1) ? asset($product->image_1) : '' }}" id="image_preview_1" />
         </div>
     </div>
 
@@ -245,7 +259,7 @@
             onchange="uploadFile_2()" style="overflow: hidden;" accept="image/*" />
 
         <div class="image_container">
-            <img src="{{ $product->image_2 }}" id="image_preview_2" />
+            <img src="{{ !empty($product->image_2) ? asset($product->image_2) : '' }}" id="image_preview_2" />
         </div>
     </div>
 
@@ -255,7 +269,7 @@
             onchange="uploadFile_3()" style="overflow: hidden;" accept="image/*" />
 
         <div class="image_container">
-            <img src="{{ $product->image_3 }}" id="image_preview_3" />
+            <img src="{{ !empty($product->image_3) ? asset($product->image_3) : '' }}" id="image_preview_3" />
         </div>
     </div>
 

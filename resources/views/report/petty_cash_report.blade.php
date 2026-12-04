@@ -73,7 +73,7 @@
                 }, {
                     extend: 'print',
                     title: function() {
-                        return "<h4>" + filename + duration + "</h4>";
+                        return filename + duration;
                     },
                     footer: true
                 }, {
