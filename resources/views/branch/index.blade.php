@@ -65,7 +65,7 @@
                                                         <th> {{__('Address')}}</th>
                                                         <th> {{__('Phone')}}</th>
                                                         <th> {{__('Branch Manager')}}</th>
-                                                        @if(Gate::check('edit branch') || Gate::check('block branch'))
+                                                        @if(Gate::check('edit branch') || Gate::check('block branch') || Gate::check('delete branch') || Auth::user()->type == 'company' || Auth::user()->type == 'super admin')
                                                         <th class="text-center"> {{__('Action')}}</th>
                                                         @endif
                                                     </tr>
@@ -82,7 +82,7 @@
                                                         <td>{{ $branch->address}}</td>
                                                         <td>{{ $branch->phone}}</td>
                                                         <td>{{ $branch->branch_manager}}</td>
-                                                        @if(Gate::check('edit branch') || Gate::check('block branch'))
+                                                        @if(Gate::check('edit branch') || Gate::check('block branch') || Gate::check('delete branch') || Auth::user()->type == 'company' || Auth::user()->type == 'super admin')
                                                         <td class="action text-center">
                                                             @can('edit branch')
                                                             <a href="#" class="btn btn-primary btn-action mr-1"
@@ -113,6 +113,20 @@
                                                                 <i class="fas fa-unlock"></i>
                                                             </button>
                                                             @endcan
+                                                            @endif
+
+                                                            @if(Gate::check('delete branch') || Gate::check('block branch') || Auth::user()->type == 'company' || Auth::user()->type == 'super admin')
+                                                            <button class="btn btn-danger btn-action mr-1 delete-branch"
+                                                                data-id="{{ $branch->id }}"
+                                                                data-name="{{ $branch->name }}"
+                                                                data-toggle="tooltip"
+                                                                data-original-title="{{ __('Delete') }}">
+                                                                <i class="fas fa-trash"></i>
+                                                            </button>
+                                                            <form id="delete-branch-form-{{ $branch->id }}" action="{{ route('branch.destroy', $branch->id) }}" method="POST" style="display: none;">
+                                                                @csrf
+                                                                @method('DELETE')
+                                                            </form>
                                                             @endif
                                                         </td>
                                                         @endif
@@ -172,6 +186,25 @@
         }).then((result) => {
             if (result.value) {
                 window.location.replace("branch/unblock/" + value);
+            }
+        });
+    });
+
+    $("body").on("click", ".delete-branch", function (e) {
+        e.preventDefault();
+        var id = $(this).data('id');
+        var name = $(this).data('name') || 'this branch';
+        Swal.fire({
+            title: '{{ __("Are you sure?") }}',
+            text: '{{ __("Are you sure you want to delete") }} "' + name + '"? {{ __("This action cannot be undone.") }}',
+            type: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#fc544b',
+            cancelButtonColor: '#6c757d',
+            confirmButtonText: '{{ __("Yes, delete it!") }}'
+        }).then((result) => {
+            if (result.value || result.isConfirmed) {
+                document.getElementById('delete-branch-form-' + id).submit();
             }
         });
     });
