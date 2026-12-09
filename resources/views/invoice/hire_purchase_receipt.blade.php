@@ -178,18 +178,21 @@
                                 <tr>
                                     <th>Name :</th>
                                     <td>
-                                        @if (isset($invoice->customer->billing_title) || isset($invoice->customer->title))
-                                            @php
-                                                $title = $invoice->customer->billing_title ?? $invoice->customer->title;
-                                                $titles = ['Mr.', 'Mrs.', 'Miss.'];
-                                            @endphp
-
-                                            @if (isset($titles[$title]))
-                                                {{ $titles[$title] }}
-                                            @endif
+                                        @php
+                                            $custTitle = ($invoice->customer->billing_title !== null && $invoice->customer->billing_title !== '')
+                                                ? $invoice->customer->billing_title
+                                                : $invoice->customer->title;
+                                            $titles = ['Mr.', 'Mrs.', 'Miss.'];
+                                            $custName = !empty(trim((string) ($invoice->customer->billing_name ?? '')))
+                                                ? trim($invoice->customer->billing_name)
+                                                : (!empty(trim((string) ($invoice->customer->name ?? '')))
+                                                    ? trim($invoice->customer->name)
+                                                    : trim((string) ($invoice->customer->full_name ?? '')));
+                                        @endphp
+                                        @if (isset($custTitle) && isset($titles[$custTitle]))
+                                            {{ $titles[$custTitle] }}
                                         @endif
-
-                                        {{ $invoice->customer->billing_name ?? ($invoice->customer->name ?? '') }}
+                                        {{ $custName }}
                                     </td>
                                 </tr>
                                 <tr>
@@ -218,7 +221,15 @@
                                 </tr>
                                 <tr>
                                     <th>Contact No :</th>
-                                    <td>{{ $invoice->customer->billing_phone ?? ($invoice->customer->phone_mobile ?? '') }}
+                                    <td>
+                                        @php
+                                            $custPhone = !empty(trim((string) ($invoice->customer->billing_phone ?? '')))
+                                                ? trim($invoice->customer->billing_phone)
+                                                : (!empty(trim((string) ($invoice->customer->phone_mobile ?? '')))
+                                                    ? trim($invoice->customer->phone_mobile)
+                                                    : trim((string) ($invoice->customer->phone ?? '')));
+                                        @endphp
+                                        {{ $custPhone }}
                                     </td>
                                 </tr>
                                 <tr>
@@ -326,6 +337,18 @@
                                         <tr>
                                             <td class="text-left">Payment Method :</td>
                                             <td class="text-right">{{ $invoice->sales->payment_method ?? '' }}
+                                            </td>
+                                        </tr>
+                                        @php
+                                            $sellingPriceVal = (float) ($invoice->sales->gross_hire_price ?? 0);
+                                            $downPaymentVal = (float) ($invoice->sales->down_payment ?? 0);
+                                            $advanceAmountVal = (float) ($invoice->sales->advance_amount ?? 0);
+                                            $creditAmount = max(0, $sellingPriceVal - max($downPaymentVal, $advanceAmountVal));
+                                        @endphp
+                                        <tr>
+                                            <td class="text-left">Credit Amount :</td>
+                                            <td class="text-right">{{ $currencySymbol }}
+                                                {{ number_format($creditAmount, 2) }}
                                             </td>
                                         </tr>
                                     </table>

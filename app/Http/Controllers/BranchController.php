@@ -171,5 +171,28 @@ class BranchController extends Controller
         }
     }
 
+    public function destroy($id)
+    {
+        if (\Auth::user()->can('delete branch') || \Auth::user()->can('block branch') || \Auth::user()->type == 'company' || \Auth::user()->type == 'super admin') {
+            $branch = Branch::find($id);
+            if (!$branch) {
+                return redirect()->back()->with('error', __('Branch not found.'));
+            }
+
+            if (\Auth::user()->branchId() == $branch->id) {
+                return redirect()->back()->with('error', __('You cannot delete your currently active branch. Please switch to another branch first.'));
+            }
+
+            try {
+                $branch->delete();
+                return redirect()->route('branch.index')->with('success', __('Branch successfully deleted.'));
+            } catch (\Illuminate\Database\QueryException $e) {
+                return redirect()->back()->with('error', __('Cannot delete this branch because it has linked records.'));
+            }
+        } else {
+            return redirect()->back()->with('error', __('Permission denied.'));
+        }
+    }
+
 
 }

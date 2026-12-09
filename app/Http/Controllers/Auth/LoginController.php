@@ -60,7 +60,7 @@ class LoginController extends Controller
         if($user->type == 'company')
         {
             $free_plan = Plan::where('price', '=', '0.0')->first();
-            if($user->plan != $free_plan->id)
+            if($free_plan && $user->plan != $free_plan->id)
             {
                 if(date('Y-m-d') > $user->plan_expire_date)
                 {
