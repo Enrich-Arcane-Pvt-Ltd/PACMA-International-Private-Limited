@@ -452,7 +452,7 @@
                                     <td>............................</td>
                                 </tr>
                                 <tr>
-                                    <td>Authorized By</td>
+                                    <td>Customer Signature</td>
                                 </tr>
                             </table>
                         </div>
