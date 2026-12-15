@@ -475,7 +475,7 @@
                                 </div>
                                 <div class="col-6" style="width: 40%">
                                     <hr class="dotted-line">
-                                    <p class="text-center">{{ __('Authorized By') }}</p>
+                                    <p class="text-center">{{ __('Customer Signature') }}</p>
                                 </div>
                             </div>
                         </div>
