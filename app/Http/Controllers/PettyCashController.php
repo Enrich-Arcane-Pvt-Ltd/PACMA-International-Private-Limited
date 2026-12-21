@@ -309,11 +309,11 @@ class PettyCashController extends Controller
 
     public function pettyCashFundEdit(Request $request)
     {
-        if(\Auth::user()->can('create petty cash fund'))
+        if(\Auth::user()->can('create petty cash fund') || \Auth::user()->can('manage petty cash fund'))
         {
             $validator = \Validator::make(
                 $request->all(), [
-                                   'petty_cash_fund' => 'required|numeric',
+                                   'petty_cash_fund' => 'required|numeric|min:0.01',
                                ]
             );
             if($validator->fails())
@@ -322,16 +322,17 @@ class PettyCashController extends Controller
                 return redirect()->back()->with('error', $messages->first());
             }
 
+            $addAmount = (float) $request->petty_cash_fund;
             $fund = PettyCashFund::where('branch_id', '=', \Auth::user()->branchId())->first();
             if (!$fund) {
                 $fund = new PettyCashFund();
                 $fund->branch_id = \Auth::user()->branchId();
-                $fund->fund_amount = $request->petty_cash_fund;
+                $fund->fund_amount = 0;
                 $fund->balance_amount = 0;
                 $fund->status = 1;
-            } else {
-                $fund->fund_amount = $request->petty_cash_fund;
             }
+            $fund->fund_amount = (float) ($fund->fund_amount ?? 0) + $addAmount;
+            $fund->balance_amount = (float) ($fund->balance_amount ?? 0) + $addAmount;
             $fund->save();
 
             return redirect()->route('petty-cash.index')->with('success', __('Fund has been successfully added !!!'));

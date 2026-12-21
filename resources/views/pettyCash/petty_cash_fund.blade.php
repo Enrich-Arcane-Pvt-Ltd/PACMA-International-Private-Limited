@@ -36,17 +36,38 @@
                     </div>
                     <div class="card-body">
                         <div class="card-body p-0">
+                            @php
+                                $currentFloat = (float) ($pettyCashFund->fund_amount ?? 0);
+                                $currentBalance = (float) ($pettyCashFund->balance_amount ?? 0);
+                            @endphp
                             {{ Form::open(array('url' => 'petty_cash_fund/edit', 'method'=>'POST')) }}
                             <div class="row">
                                 <div class="form-group col-md-4">
-                                    {{ Form::label('petty_cash_fund', __('Manage Cash Fund Amount')) }}
-                                    {{ Form::number('petty_cash_fund', $pettyCashFund->fund_amount ?? 0, array('class' => 'form-control','required'=>'required','step'=>'0.01')) }}
+                                    {{ Form::label('current_float', __('Current Petty Cash Float')) }}
+                                    <input type="text" id="current_float_display" class="form-control" value="{{ number_format($currentFloat, 2, '.', '') }}" readonly>
                                 </div>
-                                <!--pettyCashFund-->
+                                <div class="form-group col-md-4">
+                                    {{ Form::label('current_balance', __('Current Balance Amount')) }}
+                                    <input type="text" id="current_balance_display" class="form-control" value="{{ number_format($currentBalance, 2, '.', '') }}" readonly>
+                                </div>
                             </div>
                             <div class="row">
-                                <div class="col-md-4 text-right">
-                                    {{Form::submit(__('Update'),array('class'=>'btn btn-primary'))}}
+                                <div class="form-group col-md-4">
+                                    {{ Form::label('petty_cash_fund', __('Add Fund Amount')) }} <span class="text-danger">*</span>
+                                    {{ Form::number('petty_cash_fund', null, array('class' => 'form-control', 'id' => 'petty_cash_fund_input', 'required' => 'required', 'step' => '0.01', 'min' => '0.01', 'placeholder' => '0.00')) }}
+                                </div>
+                                <div class="form-group col-md-4">
+                                    {{ Form::label('new_total_float', __('New Total Float')) }}
+                                    <input type="text" id="new_total_float" class="form-control font-weight-bold text-primary" value="{{ number_format($currentFloat, 2, '.', '') }}" readonly>
+                                </div>
+                                <div class="form-group col-md-4">
+                                    {{ Form::label('new_total_balance', __('New Balance Amount')) }}
+                                    <input type="text" id="new_total_balance" class="form-control font-weight-bold text-success" value="{{ number_format($currentBalance, 2, '.', '') }}" readonly>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-12 text-right">
+                                    {{Form::submit(__('Add Fund'),array('class'=>'btn btn-primary'))}}
                                 </div>
                             </div>
                             {{ Form::close() }}
@@ -58,4 +79,26 @@
 
     </div>
 </section>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        var currentFloat = {{ $currentFloat }};
+        var currentBalance = {{ $currentBalance }};
+        var addInput = document.getElementById('petty_cash_fund_input');
+        var newFloatEl = document.getElementById('new_total_float');
+        var newBalanceEl = document.getElementById('new_total_balance');
+
+        function updateTotals() {
+            var addVal = parseFloat(addInput.value);
+            if (isNaN(addVal) || addVal < 0) {
+                addVal = 0;
+            }
+            newFloatEl.value = (currentFloat + addVal).toFixed(2);
+            newBalanceEl.value = (currentBalance + addVal).toFixed(2);
+        }
+
+        if (addInput) {
+            addInput.addEventListener('input', updateTotals);
+        }
+    });
+</script>
 @endsection
