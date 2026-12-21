@@ -3006,6 +3006,7 @@ class ReportController extends Controller
             $pettyCashes = PettyCash::where('date', '<=', $end_date)
                 ->where('date', '>=', $start_date)
                 ->where('branch_id', \Auth::user()->branchId())
+                ->where('status', 1)
                 ->get();
             $currencySymbol = $this->currencySymbol;
             return view('report.petty_cash_report', compact('showTable', 'start_date', 'end_date', 'pettyCashes', 'currencySymbol'));
